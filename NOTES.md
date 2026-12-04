@@ -23,7 +23,45 @@
 
 ---
 
-## 3. Execution Status (`NOT RUN` for GPU Experiments)
+## 3. Execution Status
 
 - **Offline scaffold, upstream `test_kc.py`, algebraic/gradient `self_check`, and synthetic unit tests:** Completed locally.
-- **Full N-body dataset generation, 6-fit `charged` L4 pilot, and 54-fit Table 20/23 sweep:** **NOT RUN** (pending owner authorization for Modal execution).
+- **54-fit Table 20/23 sweep and secondary controls:** **NOT RUN**.
+
+### Full dataset and charged seed-42 L4 pilot
+
+Modal 1.6.4 built the pinned Linux Python 3.12 image and ran the detached pilot under app `ap-PgVer7NOR0LGlvK8S82LyM`. The fit workers reported PyTorch 2.11.0+cu130, CUDA 13.0, and NVIDIA L4. The Windows CLI used `PYTHONUTF8=1` after the initial console encoding error ended the first launch before it created any runtime containers.
+
+**Dataset.** Modal Volume `neurips26-kc-ssm-logs` contains all three `3000/2000/2000` train/validation/test splits under `/data/nbody_full/`. The downloaded manifest matches the JSON printed by the generation job byte for byte. Manifest SHA-256 is `5954ae7d10391390c15bdf9716280ce6cdc80670ede31265ed05f122350e146f`. Each test position and velocity array also matched its manifest hash.
+
+| System | Linear momentum drift, pilot / Table 22 | Angular momentum drift, pilot / Table 22 | Total energy drift, pilot / Table 22 |
+|---|---:|---:|---:|
+| Charged | 2.0544e-4 / 1.7e-4 | 1.6541e-2 / 1.8e-2 | 0.60787 / 1.26 |
+| Gravity | 3.4856e-14 / 4.0e-14 | 7.1703e-14 / 7.9e-14 | 0.28998 / 7.2 |
+| Spring | 2.7550e-15 / 3.4e-15 | 1.3308e-14 / 2.4e-14 | 5.3105e-5 / 9.8e-5 |
+
+The pilot measurements average endpoint differences over the first 20 generated test trajectories. Total energy was recomputed using each pinned simulator's energy helper. The manifest stores kinetic-energy drift. Momentum follows the published pattern, with measurable charged drift and near-machine-precision gravity and spring drift. Total-energy parity remains unverified, especially for gravity. The paper does not identify the 20 reference trajectories.
+
+**Six-fit pilot.** `/vol/runs/kc-pilot-v1/pilot-complete.json` records all six charged seed-42 fits. The orchestrator took 1,994.945 s including full dataset generation. The six audits record 998.542 s of combined training and evaluation. Each fit used 200 epochs, batch size 100, position-only supervision, and the upstream rollout precision. Protocol 2 uses the first 256 test trajectories and 1,000 model steps.
+
+| Arm | P2 linear drift, pilot / Table 23 | P2 angular drift, pilot / Table 23 | P1 position MSE | P1 velocity MSE | P1 momentum error vs GT | Train s | Eval s | Total s | Peak CUDA MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `level_b` | 3.04739 / 3.32 | 10.9291 / 11.5 | 0.0569602 | 0.908991 | 2.48784 | 82.462 | 0.403 | 82.865 | 166.674 |
+| `level_c` | 3.16384 / 3.13 | 10.4445 / 10.4 | 0.0576621 | 1.06590 | 2.49495 | 127.982 | 0.933 | 128.914 | 166.670 |
+| `free` | 3.62688 / 3.56 | 16.8858 / 16.7 | 0.0621681 | 0.908871 | 2.39063 | 93.524 | 0.503 | 94.027 | 166.715 |
+| `lru` | 7.57702 / 7.61 | 24.3425 / 24.7 | 0.455995 | 1.98988 | 4.45436 | 88.042 | 0.467 | 88.510 | 166.674 |
+| `kc_fd` | 2.26339 / 2.27 | 19.0234 / 18.6 | 0.0425203 | 2.86517 | 7.53315 | 298.340 | 1.745 | 300.085 | 166.918 |
+| `kc` | 1.82673e-6 / 1.9e-6 | 1.74342 / 1.77 | 2.75749 | 0.602191 | 2.58607 | 302.265 | 1.877 | 304.142 | 166.704 |
+
+All 12 Table 23 comparisons are within 8.22% of the published seed-42 values. In the tied KC fit, the momentum of the decoded trajectory drifted by only 1.83e-6 over 1,000 steps. At the supervised horizon, its mean momentum error against ground truth was 2.586 and its position MSE was the highest among the six arms. These diagnostics quantify the accuracy of the position-trained fits and complement the local zero-gradient check for the tied decoder's velocity rows. The velocity-supervision intervention remains untested.
+
+Modal reported USD 0.46041052 in pre-credit app usage (L4 0.27000213, CPU 0.13564004, memory 0.05469170, network egress 0.00007665) for the dataset and pilot. Billing was reconciled by app ID.
+
+| Unrun configuration | Fit-time estimate | Six-slot wall estimate | L4 worker cost estimate |
+|---|---:|---:|---:|
+| 54 fits, reuse dataset | 2.496 L4 h | 25.17–33.05 min | USD 2.24–2.95 |
+| Six fits with velocity supervision | 0.277 L4 h | 5.07–5.94 min | USD 0.25–0.33 |
+| Six fits at batch size 32 | 0.866 L4 h | 15.82–16.69 min | USD 0.78–0.86 |
+| Six fits with FP64 evaluation | 0.292 L4 h | 5.35–6.23 min | USD 0.26–0.34 |
+
+These scenarios reuse charged seed-42 arm timings. The higher figure includes the pilot's mean excess billed L4 time per fit, 52.50 s. The 54-fit scenario assumes six concurrent L4 slots with longest jobs scheduled first and adds about USD 0.07 for the sweep orchestrator at the longer wall estimate. Velocity supervision assumes unchanged timing, the batch-size scenario scales train time by `94/30` optimizer steps per epoch, and FP64 keeps train time fixed with an illustrative 10× evaluation time. Gravity's ten particles, other seeds, and queueing can change these estimates.

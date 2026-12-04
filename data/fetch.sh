@@ -116,30 +116,43 @@ generate_one_system() {
     mv -f "$work"/*.npy "$out_sub"/
 }
 
+# Keep each simulator's seed and split order while using separate cores.
 generate_one_system "charged" \
     "$DATA_DIR/upstream/egnn/n_body_system/dataset/generate_dataset.py" \
     --simulation charged --n_balls 5 --initial_vel 1 \
     --num-train "$NUM_TRAIN" --num-valid "$NUM_VALID" --num-test "$NUM_TEST" \
-    --length 5000 --length_test 5000 --sample-freq 100 --seed 42
+    --length 5000 --length_test 5000 --sample-freq 100 --seed 42 &
+charged_pid=$!
 
 generate_one_system "gravity" \
     "$DATA_DIR/upstream/segnn/nbody/dataset/generate_dataset.py" \
     --simulation gravity --n_balls 10 --initial_vel 1 \
     --num-train "$NUM_TRAIN" --num-valid "$NUM_VALID" --num-test "$NUM_TEST" \
-    --length 5000 --length_test 5000 --sample-freq 100 --seed 42
+    --length 5000 --length_test 5000 --sample-freq 100 --seed 42 &
+gravity_pid=$!
 
 generate_one_system "spring" \
     "$DATA_DIR/upstream/nri/data/generate_dataset.py" \
     --simulation springs --n-balls 5 \
     --num-train "$NUM_TRAIN" --num-valid "$NUM_VALID" --num-test "$NUM_TEST" \
-    --length 5000 --length-test 5000 --sample-freq 100 --seed 42
+    --length 5000 --length-test 5000 --sample-freq 100 --seed 42 &
+spring_pid=$!
 
-"$PYTHON_BIN" - "$NBODY_OUT" <<'PY'
+generation_failed=0
+for pid in "$charged_pid" "$gravity_pid" "$spring_pid"; do
+    wait "$pid" || generation_failed=1
+done
+if [[ "$generation_failed" == 1 ]]; then
+    exit 1
+fi
+
+"$PYTHON_BIN" - "$NBODY_OUT" "$NUM_TRAIN" "$NUM_VALID" "$NUM_TEST" <<'PY'
 import hashlib, json, sys
 from pathlib import Path
 import numpy as np
 
 root = Path(sys.argv[1])
+split_counts = dict(zip(("train", "valid", "test"), map(int, sys.argv[2:]), strict=True))
 specs = {
     "charged": ("charged5_initvel1", True),
     "gravity": ("gravity10_initvel1", False),
@@ -149,9 +162,11 @@ manifest = {}
 for sub, (suf, transpose_dimN) in specs.items():
     d = root / sub
     hashes = {}
-    for split in ("train", "valid", "test"):
+    for split, count in split_counts.items():
         for kind in ("loc", "vel"):
             p = d / f"{kind}_{split}_{suf}.npy"
+            if np.load(p, mmap_mode="r").shape[0] != count:
+                raise ValueError(f"Unexpected trajectory count in {p}")
             hashes[p.name] = hashlib.sha256(p.read_bytes()).hexdigest()
     tloc = np.load(d / f"loc_test_{suf}.npy")[:20]
     tvel = np.load(d / f"vel_test_{suf}.npy")[:20]
@@ -165,6 +180,7 @@ for sub, (suf, transpose_dimN) in specs.items():
     else:
         L = (tloc[..., 0] * tvel[..., 1] - tloc[..., 1] * tvel[..., 0]).sum(axis=2, keepdims=True)
     manifest[sub] = {
+        "split_counts": split_counts,
         "shape_loc_test20": list(tloc.shape),
         "p0_mag_mean": float(np.linalg.norm(P[:, 0], axis=-1).mean()),
         "linmom_drift_end_mean": float(np.linalg.norm(P[:, -1] - P[:, 0], axis=-1).mean()),
@@ -172,6 +188,8 @@ for sub, (suf, transpose_dimN) in specs.items():
         "ke_drift_end_mean": float(np.abs(KE[:, -1] - KE[:, 0]).mean()),
         "sha256": hashes,
     }
-(root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+pending = root / "manifest.tmp"
+pending.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+pending.replace(root / "manifest.json")
 print(json.dumps(manifest, indent=2))
 PY

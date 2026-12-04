@@ -100,3 +100,40 @@ def test_smoke_fit_and_aggregate_synthetic_offline(tmp_path: Path) -> None:
     parsed = json.loads((runs_dir / "charged" / "tied" / "audit.json").read_text(encoding="utf-8"))
     assert parsed["arm_key"] == "kc"
     assert parsed["config"]["rollout_steps"] == 50
+
+
+def test_fit_checkpoint_resumes_training(tmp_path: Path) -> None:
+    data_root = tmp_path / "data"
+    charged_dir = data_root / "charged"
+    charged_dir.mkdir(parents=True)
+    rng = np.random.default_rng(51)
+    for split in ("train", "test"):
+        for kind in ("loc", "vel"):
+            values = rng.normal(size=(4, 45, 3, 5)).astype(np.float32)
+            np.save(charged_dir / f"{kind}_{split}_charged5_initvel1.npy", values)
+
+    fit_kwargs = dict(
+        system="charged",
+        arm="level_b",
+        decoder="tied",
+        seed=42,
+        data_root=data_root,
+        epochs=21,
+        batch_size=2,
+        rollout_steps=3,
+        protocol2_batch=4,
+    )
+    uninterrupted = audit_kc.run_fit(output_dir=tmp_path / "uninterrupted", **fit_kwargs)
+    resumed_dir = tmp_path / "resumed"
+    resumed_dir.mkdir()
+
+    def interrupt_after_checkpoint() -> None:
+        assert (resumed_dir / "last.ckpt").is_file()
+        raise InterruptedError("Simulated preemption")
+
+    with pytest.raises(InterruptedError, match="Simulated preemption"):
+        audit_kc.run_fit(output_dir=resumed_dir, commit_checkpoint=interrupt_after_checkpoint, **fit_kwargs)
+    assert not (resumed_dir / "audit.json").exists()
+    resumed = audit_kc.run_fit(output_dir=resumed_dir, commit_checkpoint=lambda: None, **fit_kwargs)
+    assert resumed["protocol1"] == uninterrupted["protocol1"]
+    assert resumed["protocol2"] == uninterrupted["protocol2"]

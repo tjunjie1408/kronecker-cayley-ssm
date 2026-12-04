@@ -8,6 +8,7 @@ import json
 import math
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -331,6 +332,7 @@ def run_fit(
     rollout_fp: str = "upstream",
     rollout_steps: int = 1000,
     protocol2_batch: int = 256,
+    commit_checkpoint: Callable[[], None] | None = None,
 ) -> dict[str, Any]:
     """Execute one controlled (system, arm, decoder, seed) run and write atomic audit.json."""
     ensure_upstream_on_path()
@@ -367,9 +369,26 @@ def run_fit(
     model = UpstreamModel(arm, N, dim, m, decoder).to(device)
     opt = torch.optim.Adam(model.parameters(), lr=1e-3)
 
-    t0 = time.perf_counter()
+    checkpoint = output_dir / "last.ckpt"
+    fit_config = (UPSTREAM_SHA, str(data_root), system, arm, decoder, seed, epochs, batch_size, supervise_vel)
+    first_epoch = 0
+    prior_train_s = 0.0
     final_train_loss = None
-    for _ in range(epochs):
+    if commit_checkpoint is not None and checkpoint.is_file():
+        state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        if state["fit_config"] != fit_config:
+            raise ValueError(f"Checkpoint configuration mismatch: {checkpoint}")
+        model.load_state_dict(state["model"])
+        opt.load_state_dict(state["optimizer"])
+        torch.set_rng_state(state["cpu_rng"])
+        if device == "cuda":
+            torch.cuda.set_rng_state(state["cuda_rng"])
+        first_epoch = state["epochs_done"]
+        prior_train_s = state["train_s"]
+        final_train_loss = state["final_train_loss"]
+
+    t0 = time.perf_counter()
+    for epoch in range(first_epoch, epochs):
         perm = torch.randperm(len(Xtr0), device=device)
         for s0 in range(0, len(Xtr0), batch_size):
             idx = perm[s0 : s0 + batch_size]
@@ -382,9 +401,31 @@ def run_fit(
             opt.step()
             final_train_loss = float(loss.detach().item())
 
-    if torch.cuda.is_available():
+        if commit_checkpoint is not None and ((epoch + 1) % 20 == 0 or epoch + 1 == epochs):
+            train_s = prior_train_s + time.perf_counter() - t0
+            pending = checkpoint.with_suffix(".tmp")
+            torch.save(
+                {
+                    "fit_config": fit_config,
+                    "epochs_done": epoch + 1,
+                    "model": model.state_dict(),
+                    "optimizer": opt.state_dict(),
+                    "cpu_rng": torch.get_rng_state(),
+                    "cuda_rng": torch.cuda.get_rng_state() if device == "cuda" else None,
+                    "train_s": train_s,
+                    "final_train_loss": final_train_loss,
+                },
+                pending,
+            )
+            pending.replace(checkpoint)
+            print(f"Committed training epoch {epoch + 1}/{epochs} ({train_s:.2f} train seconds)", flush=True)
+            commit_checkpoint()
+            prior_train_s = train_s
+            t0 = time.perf_counter()
+
+    if device == "cuda":
         torch.cuda.synchronize()
-    train_elapsed_s = time.perf_counter() - t0
+    train_elapsed_s = prior_train_s + time.perf_counter() - t0
 
     model.eval()
     eval_t0 = time.perf_counter()
