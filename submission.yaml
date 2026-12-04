@@ -1,0 +1,33 @@
+schema: neurips26-repro/v1
+paper:
+  id: "2611.02174"
+  official_code:
+    url: https://github.com/Jiaqian-Janelle/NeurIPS26-Kronecker-Cayley-Stable-State-Space-Dynamics
+    sha: 7591d56f386664f0c52a3775ff05a71bec3ddf83
+env:
+  kind: pip
+  base_image: python:3.12-bookworm@sha256:5f0cc9bc924d72614831d2b1575de5d7c4114609a0d42ca60dfc2f0abca10dd6
+  data: []
+compute:
+  hardware: TODO  # e.g. NVIDIA L4 (GPU pilot and Table 20/23 sweep not yet run)
+  gpu_hours: 0  # TODO: populate from recorded Modal runs
+  job_ids: []
+claims:
+  - id: "2611.02174/nbody_conservation"  # TODO: confirm canonical claim ID against registry
+    anchor: Table 20 (page 30) and Table 23 (page 31), EGNN N-body T=1000 rollout
+    scale: full  # planned: 3 systems x 6 arms x 3 seeds (42, 43, 44) = 54 fits
+    entrypoint: claims/nbody_conservation/run.sh
+    runtime_s: 0  # TODO: populate after real execution (validator requires > 0 once run)
+    verdict: inconclusive  # TODO: update after full sweep and causal controls
+    confidence: 0.0  # TODO: update after real execution
+    justification: "TODO: summarize 54-fit Table 20/23 N-body conservation outcomes and causal velocity/precision controls after Modal sweep."
+provenance:
+  harness: other
+  models: []  # TODO: record model identifiers before submission
+  human_involvement: steering
+  consulted_other_repros: false
+  # trace: TODO link sanitized provenance trace before submission
+consent:
+  license: null  # TODO: confirm apache-2.0 before submission
+  pii_scrubbed: false  # TODO: confirm after log review
+  terms_accepted: false  # TODO: obtain submitter consent before submission
