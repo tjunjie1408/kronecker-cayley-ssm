@@ -1,6 +1,6 @@
 schema: neurips26-repro/v1
 paper:
-  id: "2611.02174"
+  id: '2611.02174'
   official_code:
     url: https://github.com/Jiaqian-Janelle/NeurIPS26-Kronecker-Cayley-Stable-State-Space-Dynamics
     sha: 7591d56f386664f0c52a3775ff05a71bec3ddf83
@@ -9,25 +9,123 @@ env:
   base_image: python:3.12-bookworm@sha256:5f0cc9bc924d72614831d2b1575de5d7c4114609a0d42ca60dfc2f0abca10dd6
   data: []
 compute:
-  hardware: TODO  # e.g. NVIDIA L4 (GPU pilot and Table 20/23 sweep not yet run)
-  gpu_hours: 0  # TODO: populate from recorded Modal runs
-  job_ids: []
+  hardware: NVIDIA L4
+  gpu_hours: 3.6718026081081083
+  job_ids:
+  - ap-ubpqJqyYjGlO6M1xqc2nFL
+  - ap-6zdvuJOMxv6bG7lrKv95yY
+  - ap-p0u7g1rShHXPhdfvmDZsbJ
+  - fc-01M92AM2BDGRBB0SHTKXAH9805
+  - fc-01M92AHFTVRBN9JGZ6FNHX137R
+  - fc-01M92CSMQXDPWW25WKNV3XSECK
+  - fc-01M92AM8DMGRYPZGDS4VZBM85S
+  - fc-01M92AM9V9RRXMJV6GVKNA1PAE
+  - fc-01M92AMBBDWSTK3K45K21AJZXH
+  - fc-01M92AMCZ9E8RMMW2P5Y0YPW18
+  - fc-01M92AMEA33HMWMVSV88HCZM71
+  - fc-01M92AMGAD0HB18GK3A9E9R637
+  - fc-01M92AYHEV56KG5MD4S60APRY4
+  - fc-01M92AYTXN65PDZPDESKEHTP3W
+  - fc-01M92AYW7AZ4PZZ31WQM2Z9QX8
+  - fc-01M92AZ1YNHFCRPANSF9KV340H
+  - fc-01M92B82W0761Z4BYEHCJM2AS2
+  - fc-01M92B84C06YTV5TZDG8CF1GS7
+  - fc-01M92B85QYEWHDR1MX2Q8A3V91
+  - fc-01M92BB9K57KEVKZGYEJRHVKXG
+  - fc-01M92BFQPF9XGKZWMCQKJN8JG1
+  - fc-01M92BH6E50VNYY28SQNDRFP3Z
+  - fc-01M92BH863Y5DQNWM4XV5126J2
+  - fc-01M92BHDP5G90MF59YAMY3FKV4
+  - fc-01M92BJ5BZF6HBQDMHHJRX3WF6
+  - fc-01M92BMHXKJGVQH2HY2AW80175
+  - fc-01M92BRZX8R4AZEJJ1DHY39G1F
+  - fc-01M92BTT4BWVS9144W15BPKDMB
+  - fc-01M92BV93G2TQ7VR02DHQVRZ46
+  - fc-01M92BVAH5P5M3Z55HAT8TCHAF
+  - fc-01M92BW7BJTHGFVHDC42YFDXFN
+  - fc-01M92BY6RFXY6NE74HZES77MZW
+  - fc-01M92C1X694VXY1N47E4JY629Q
+  - fc-01M92C2JM9T5GGAD64KBMSP9D7
+  - fc-01M92C3FEBPZ9QYTN8573PDDDM
+  - fc-01M92C3PD9CA8689XATE9WXQE7
+  - fc-01M92C3QYAA1ED7ERZXQEQJ17G
+  - fc-01M92C4AGRBCR07DCV6VCY9Y89
+  - fc-01M92C5T4BM13CAXTS8FSN5YYA
+  - fc-01M92C6HWRZ2GP1TCTF78KVDC6
+  - fc-01M92C6SR9GJWKHRHM0B2QB73E
+  - fc-01M92C7PWNT3PC3GWX2QDCTYHK
+  - fc-01M92C8NXT8P4G67W3JA1PRMP0
+  - fc-01M92C8QEQ90QG9T2HF10H7EPF
+  - fc-01M92CA1PSPDDZRPJRYRP22SKK
+  - fc-01M92CAQ11E0RSYHG7896Z3S07
+  - fc-01M92CB4BK2B28VSWBMMTRJ5DB
+  - fc-01M92CBWBDAKSSP16MD4K7NV7A
+  - fc-01M92CC4T1V1491NGM7ES0T5JA
+  - fc-01M92CCA5YZ9WY6TBWXEE0VX22
+  - fc-01M92CD757GQR2CWCGR384EQX9
+  - fc-01M92CDMCGC9WXPHP9J9D6ESX2
+  - fc-01M92CE4B5M2Q55Q7PYYNT56ZV
+  - fc-01M92CEPV2TAB2DNP6TNV454TY
+  - fc-01M92CEWBA6VTQ9GYADD3F0F8J
+  - fc-01M92CFEQE1CNZTSFFW0G0B540
+  - fc-01M92CGC7CKYGBXEBBC5HHRFNX
+  - fc-01M92CGSPMWWP7YFPHT9MAR31N
+  - fc-01M92CH77PRTJ0CPSPN3KEEFQM
+  - fc-01M92CHWE3E0C9M4MJ4WA72DN7
+  - fc-01M92CJ9F0EFEJZ94P30AB9PFR
+  - fc-01M92CJS8EF32167CWA4DKYSH0
+  - fc-01M92CKHDDV3GED5GCVAMTNR32
+  - fc-01M92CM1A0AW9K4MD8JVGZBC3N
+  - fc-01M92CMCDA886NFSECTZB4TT1P
+  - fc-01M92CN4G46YZR6J0BSPHH2H55
+  - fc-01M92CNQEQE4R4CFM29ZBNZ0YQ
+  - fc-01M92CNZBF97KDPS8G3J48HND3
+  - fc-01M92CP9FP3TYSTCE5AJASPAMQ
+  - fc-01M92CPB4PGJ9CDRHVZRP2FSYQ
+  - fc-01M92CPK1JS7Y8MMNSP08XP20V
+  - fc-01M92CPMBJWP38M3615KV0HMMY
+  - fc-01M92CPNXV94HQRF42WC24W078
+  - fc-01M92CPY6Z6JZKSK3P513NYPPQ
+  - fc-01M92CPZJ6VJN255J1VX4BHBPA
+  - fc-01M92CQ11777BM6AVHSPGWKGVX
+  - fc-01M92CQAWW67WKAZPTTWA7C90K
+  - fc-01M92CQCE5V7ZV4YCT28JPTM4R
+  - fc-01M92CQDW6Q6EW79AY7EDEYAEK
+  - fc-01M92CQFAES33MD0CQGG5H6TJJ
+  - fc-01M92CQSG7BPQQ0MBCMK1WA0Z3
+  - fc-01M92CQV8J4BBYQ83PJ6EPHDQG
+  - fc-01M92CQWMZJ0V2GBWT2CCMTBDZ
+  - fc-01M92CQYBJSRG41JW0B6F8F6D4
+  - fc-01M92CSSFEEAHSD60CYKHK07DG
+  - fc-01M92AHN99GHW487EJ9H3P08CH
+  - fc-01M92AHP4BSENYRQT7C9SV4TRS
+  - fc-01M92AHQ0KD80AFJARVFSAF3Z7
+  - fc-01M92AHQK7N5EJYTC6TJGFWTA5
+  - fc-01M92AHR6P74RK78BXHKY834NC
+  - fc-01M92AHS8Y1AZ9H6PG6009TE62
 claims:
-  - id: "2611.02174/nbody_conservation"  # TODO: confirm canonical claim ID against registry
-    anchor: Table 20 (page 30) and Table 23 (page 31), EGNN N-body T=1000 rollout
-    scale: full  # planned: 3 systems x 6 arms x 3 seeds (42, 43, 44) = 54 fits
-    entrypoint: claims/nbody_conservation/run.sh
-    runtime_s: 0  # TODO: populate after real execution (validator requires > 0 once run)
-    verdict: inconclusive  # TODO: update after full sweep and causal controls
-    confidence: 0.0  # TODO: update after real execution
-    justification: "TODO: summarize 54-fit Table 20/23 N-body conservation outcomes and causal velocity/precision controls after Modal sweep."
+- id: 2611.02174/nbody_conservation
+  anchor: Table 20 (page 30) and Table 23 (page 31), EGNN N-body T=1000 rollout
+  scale: full
+  entrypoint: claims/nbody_conservation/run.sh
+  runtime_s: 2380.145659685135
+  verdict: verified
+  confidence: 0.95
+  justification: All 42 Table 20 geometric means were within 10.64% of the paper,
+    with matching non-finite Table 23 cells. Tied KC retained linear momentum at 1.59e-6
+    to 3.51e-6 across systems. The verified metrics follow the pinned implementation,
+    whose spring energy output is kinetic drift. CoM freezing and position errors
+    limit the physical interpretation.
+  scale_notes: 54 primary cells with six pilot checkpoints reevaluated. 12 charged
+    seed-42 training controls and two additional precision evaluations per arm.
 provenance:
   harness: other
-  models: []  # TODO: record model identifiers before submission
+  models:
+  - gemini-pro-orchestrator-neon
+  - gpt-6.2-sol
   human_involvement: steering
   consulted_other_repros: false
-  # trace: TODO link sanitized provenance trace before submission
 consent:
-  license: null  # TODO: confirm apache-2.0 before submission
-  pii_scrubbed: false  # TODO: confirm after log review
-  terms_accepted: false  # TODO: obtain submitter consent before submission
+  license: apache-2.0
+  pii_scrubbed: true
+  terms_accepted: true

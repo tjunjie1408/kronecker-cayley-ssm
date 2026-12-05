@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kronecker–Cayley N-body reproduction</title>
+<script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 0 auto; padding: 24px 16px; line-height: 1.55; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; white-space: nowrap; }
+  td, th { border: 1px solid #8887; padding: 6px 8px; text-align: left; font-variant-numeric: tabular-nums; }
+  .claim { border: 1px solid #8887; border-radius: 8px; padding: 12px 16px; margin: 16px 0; }
+  .table-scroll { overflow-x: auto; }
+  img { max-width: 100%; height: auto; background: white; }
+  code { overflow-wrap: anywhere; background: #8882; padding: 1px 4px; border-radius: 4px; }
+  nav { display: flex; flex-wrap: wrap; gap: 12px; }
+</style>
+</head>
+<body>
+<nav aria-label="Evidence">
+  <a href="PAPER_REPORT.md">Paper report</a>
+  <a href="NOTES.md">Audit notes</a>
+  <a href="figures/kc_nbody_per_fit.csv">Per-seed CSV</a>
+  <a href="figures/kc_nbody_controls.csv">Controls CSV</a>
+</nav>
+<main>
+  <div id="readme">Loading logbook…</div>
+  <h2>Table 20 and Table 23</h2>
+  <div id="claims" aria-live="polite"></div>
+</main>
+<script>
+async function read(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(path);
+  return response.text();
+}
+function add(parent, tag, value) {
+  const el = document.createElement(tag);
+  if (value !== undefined) el.textContent = value;
+  parent.appendChild(el);
+  return el;
+}
+const number = value => value == null ? "—" : Number(value).toPrecision(4);
+function comparison(parent, quantities, system) {
+  const details = add(parent, "details");
+  add(details, "summary", system[0].toUpperCase() + system.slice(1));
+  const wrapper = add(details, "div");
+  wrapper.className = "table-scroll";
+  const table = add(wrapper, "table");
+  const head = add(add(table, "thead"), "tr");
+  for (const label of ["Arm and quantity", "Paper GM", "Measured GM", "Seed 42", "Seed 43", "Seed 44"]) {
+    const th = add(head, "th", label);
+    th.scope = "col";
+  }
+  const body = add(table, "tbody");
+  for (const q of quantities.filter(item => item.key.startsWith(system + "_"))) {
+    const row = add(body, "tr");
+    add(row, "th", q.key.slice(system.length + 1)).scope = "row";
+    for (const value of [q.paper_value, q.geom_mean, ...q.per_seed.map(seed => seed.measured)]) {
+      add(row, "td", number(value));
+    }
+  }
+}
+window.addEventListener("DOMContentLoaded", async () => {
+  const intro = document.getElementById("readme");
+  try {
+    intro.innerHTML = marked.parse((await read("README.md")).replace(/^---[\s\S]*?---\s*/, ""));
+  } catch {
+    intro.textContent = "Read the reproduction overview in README.md.";
+  }
+  const box = document.getElementById("claims");
+  try {
+    const manifest = jsyaml.load(await read("submission.yaml"));
+    for (const claim of manifest.claims) {
+      const section = add(box, "section");
+      section.className = "claim";
+      add(section, "h3", claim.anchor);
+      add(section, "p", `${claim.verdict} · ${claim.scale} scale · confidence ${claim.confidence}`);
+      add(section, "p", claim.justification);
+      const results = JSON.parse(await read(claim.entrypoint.replace(/run\.sh$/, "results.json")));
+      const primary = add(section, "img");
+      primary.src = results.figure.plot;
+      primary.alt = "Linear momentum drift versus position MSE and center-of-mass displacement by system";
+      for (const system of ["charged", "gravity", "spring"]) comparison(section, results.quantities, system);
+      const controls = add(section, "img");
+      controls.src = "figures/kc_nbody_controls.png";
+      controls.alt = "Charged seed-42 velocity, batch-size, and precision controls";
+      controls.loading = "lazy";
+    }
+  } catch {
+    box.textContent = "The manifest or numerical evidence could not be loaded. Use the evidence links above.";
+  }
+});
+</script>
+</body>
+</html>

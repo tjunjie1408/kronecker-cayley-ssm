@@ -1,0 +1,62 @@
+{
+  "rows": [
+    {
+      "app_id": "ap-6zdvuJOMxv6bG7lrKv95yY",
+      "resource": "L4",
+      "usd": "2.68421432"
+    },
+    {
+      "app_id": "ap-6zdvuJOMxv6bG7lrKv95yY",
+      "resource": "Memory",
+      "usd": "0.23463049"
+    },
+    {
+      "app_id": "ap-6zdvuJOMxv6bG7lrKv95yY",
+      "resource": "CPU",
+      "usd": "0.35782030"
+    },
+    {
+      "app_id": "ap-p0u7g1rShHXPhdfvmDZsbJ",
+      "resource": "L4",
+      "usd": "0.00287780"
+    },
+    {
+      "app_id": "ap-p0u7g1rShHXPhdfvmDZsbJ",
+      "resource": "Memory",
+      "usd": "0.00027367"
+    },
+    {
+      "app_id": "ap-p0u7g1rShHXPhdfvmDZsbJ",
+      "resource": "CPU",
+      "usd": "0.00051437"
+    },
+    {
+      "app_id": "ap-ubpqJqyYjGlO6M1xqc2nFL",
+      "resource": "L4",
+      "usd": "0.03004181"
+    },
+    {
+      "app_id": "ap-ubpqJqyYjGlO6M1xqc2nFL",
+      "resource": "Memory",
+      "usd": "0.00262432"
+    },
+    {
+      "app_id": "ap-ubpqJqyYjGlO6M1xqc2nFL",
+      "resource": "CPU",
+      "usd": "0.00399487"
+    }
+  ],
+  "app_totals_usd": {
+    "ap-ubpqJqyYjGlO6M1xqc2nFL": "0.03666100",
+    "ap-6zdvuJOMxv6bG7lrKv95yY": "3.27666511",
+    "ap-p0u7g1rShHXPhdfvmDZsbJ": "0.00366584"
+  },
+  "resource_totals_usd": {
+    "L4": "2.71713393",
+    "Memory": "0.23752848",
+    "CPU": "0.36232954"
+  },
+  "total_usd": "3.31699195",
+  "l4_rate_usd_per_hour": "0.74000",
+  "l4_billed_hours": "3.671802608108108108108108108"
+}

@@ -1,0 +1,930 @@
+[kc-sweep-t20-v1/charged/free/seed42]
+Evaluation only. Loaded epoch-200 checkpoint.
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Audit complete. Evaluation seconds: 0.332996111
+
+[kc-sweep-t20-v1/charged/free/seed43]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (8.57 train seconds)
+Committed training epoch 40/200 (17.13 train seconds)
+Committed training epoch 60/200 (25.54 train seconds)
+Committed training epoch 80/200 (34.08 train seconds)
+Committed training epoch 100/200 (42.55 train seconds)
+Committed training epoch 120/200 (51.04 train seconds)
+Committed training epoch 140/200 (59.54 train seconds)
+Committed training epoch 160/200 (68.01 train seconds)
+Committed training epoch 180/200 (76.44 train seconds)
+Committed training epoch 200/200 (84.87 train seconds)
+Audit complete. Evaluation seconds: 0.334528
+
+[kc-sweep-t20-v1/charged/free/seed44]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (6.27 train seconds)
+Committed training epoch 40/200 (12.28 train seconds)
+Committed training epoch 60/200 (18.27 train seconds)
+Committed training epoch 80/200 (24.19 train seconds)
+Committed training epoch 100/200 (30.16 train seconds)
+Committed training epoch 120/200 (36.11 train seconds)
+Committed training epoch 140/200 (42.07 train seconds)
+Committed training epoch 160/200 (48.00 train seconds)
+Committed training epoch 180/200 (53.97 train seconds)
+Committed training epoch 200/200 (59.91 train seconds)
+Audit complete. Evaluation seconds: 0.298949784
+
+[kc-sweep-t20-v1/charged/kc/seed42]
+Evaluation only. Loaded epoch-200 checkpoint.
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Audit complete. Evaluation seconds: 1.72963335
+
+[kc-sweep-t20-v1/charged/kc/seed43]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (28.23 train seconds)
+Committed training epoch 40/200 (56.81 train seconds)
+Committed training epoch 60/200 (85.06 train seconds)
+Committed training epoch 80/200 (112.70 train seconds)
+Committed training epoch 100/200 (140.29 train seconds)
+Committed training epoch 120/200 (167.94 train seconds)
+Committed training epoch 140/200 (195.37 train seconds)
+Committed training epoch 160/200 (222.89 train seconds)
+Committed training epoch 180/200 (250.57 train seconds)
+Committed training epoch 200/200 (277.78 train seconds)
+Audit complete. Evaluation seconds: 1.56059422
+
+[kc-sweep-t20-v1/charged/kc/seed44]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (30.22 train seconds)
+Committed training epoch 40/200 (58.59 train seconds)
+Committed training epoch 60/200 (86.40 train seconds)
+Committed training epoch 80/200 (114.29 train seconds)
+Committed training epoch 100/200 (142.58 train seconds)
+Committed training epoch 120/200 (170.53 train seconds)
+Committed training epoch 140/200 (198.10 train seconds)
+Committed training epoch 160/200 (225.41 train seconds)
+Committed training epoch 180/200 (253.25 train seconds)
+Committed training epoch 200/200 (281.81 train seconds)
+Audit complete. Evaluation seconds: 1.64439491
+
+[kc-sweep-t20-v1/charged/kc_fd/seed42]
+Evaluation only. Loaded epoch-200 checkpoint.
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Audit complete. Evaluation seconds: 1.66359843
+
+[kc-sweep-t20-v1/charged/kc_fd/seed43]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (31.45 train seconds)
+Committed training epoch 40/200 (62.61 train seconds)
+Committed training epoch 60/200 (93.88 train seconds)
+Committed training epoch 80/200 (124.91 train seconds)
+Committed training epoch 100/200 (155.88 train seconds)
+Committed training epoch 120/200 (186.50 train seconds)
+Committed training epoch 140/200 (217.71 train seconds)
+Committed training epoch 160/200 (248.57 train seconds)
+Committed training epoch 180/200 (280.18 train seconds)
+Committed training epoch 200/200 (311.79 train seconds)
+Audit complete. Evaluation seconds: 1.69689581
+
+[kc-sweep-t20-v1/charged/kc_fd/seed44]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (29.60 train seconds)
+Committed training epoch 40/200 (60.11 train seconds)
+Committed training epoch 60/200 (90.21 train seconds)
+Committed training epoch 80/200 (118.98 train seconds)
+Committed training epoch 100/200 (148.01 train seconds)
+Committed training epoch 120/200 (176.99 train seconds)
+Committed training epoch 140/200 (206.77 train seconds)
+Committed training epoch 160/200 (236.51 train seconds)
+Committed training epoch 180/200 (265.76 train seconds)
+Committed training epoch 200/200 (294.92 train seconds)
+Audit complete. Evaluation seconds: 1.66805534
+
+[kc-sweep-t20-v1/charged/level_b/seed42]
+Evaluation only. Loaded epoch-200 checkpoint.
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Audit complete. Evaluation seconds: 0.310608442
+
+[kc-sweep-t20-v1/charged/level_b/seed43]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (9.06 train seconds)
+Committed training epoch 40/200 (16.98 train seconds)
+Committed training epoch 60/200 (24.89 train seconds)
+Committed training epoch 80/200 (32.96 train seconds)
+Committed training epoch 100/200 (41.16 train seconds)
+Committed training epoch 120/200 (49.31 train seconds)
+Committed training epoch 140/200 (57.06 train seconds)
+Committed training epoch 160/200 (65.00 train seconds)
+Committed training epoch 180/200 (73.01 train seconds)
+Committed training epoch 200/200 (81.11 train seconds)
+Audit complete. Evaluation seconds: 0.445988654
+
+[kc-sweep-t20-v1/charged/level_b/seed44]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (8.38 train seconds)
+Committed training epoch 40/200 (16.41 train seconds)
+Committed training epoch 60/200 (24.43 train seconds)
+Committed training epoch 80/200 (34.01 train seconds)
+Committed training epoch 100/200 (42.42 train seconds)
+Committed training epoch 120/200 (50.66 train seconds)
+Committed training epoch 140/200 (58.78 train seconds)
+Committed training epoch 160/200 (66.81 train seconds)
+Committed training epoch 180/200 (74.79 train seconds)
+Committed training epoch 200/200 (82.89 train seconds)
+Audit complete. Evaluation seconds: 0.303169446
+
+[kc-sweep-t20-v1/charged/level_c/seed42]
+Evaluation only. Loaded epoch-200 checkpoint.
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Audit complete. Evaluation seconds: 1.05387071
+
+[kc-sweep-t20-v1/charged/level_c/seed43]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (13.29 train seconds)
+Committed training epoch 40/200 (25.62 train seconds)
+Committed training epoch 60/200 (37.99 train seconds)
+Committed training epoch 80/200 (53.28 train seconds)
+Committed training epoch 100/200 (65.78 train seconds)
+Committed training epoch 120/200 (78.10 train seconds)
+Committed training epoch 140/200 (90.52 train seconds)
+Committed training epoch 160/200 (102.86 train seconds)
+Committed training epoch 180/200 (116.51 train seconds)
+Committed training epoch 200/200 (129.50 train seconds)
+Audit complete. Evaluation seconds: 0.6153014
+
+[kc-sweep-t20-v1/charged/level_c/seed44]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (12.99 train seconds)
+Committed training epoch 40/200 (25.44 train seconds)
+Committed training epoch 60/200 (37.99 train seconds)
+Committed training epoch 80/200 (50.83 train seconds)
+Committed training epoch 100/200 (63.33 train seconds)
+Committed training epoch 120/200 (76.17 train seconds)
+Committed training epoch 140/200 (89.05 train seconds)
+Committed training epoch 160/200 (101.93 train seconds)
+Committed training epoch 180/200 (114.56 train seconds)
+Committed training epoch 200/200 (127.25 train seconds)
+Audit complete. Evaluation seconds: 0.466942885
+
+[kc-sweep-t20-v1/charged/lru/seed42]
+Evaluation only. Loaded epoch-200 checkpoint.
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Audit complete. Evaluation seconds: 0.35216971
+
+[kc-sweep-t20-v1/charged/lru/seed43]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (9.38 train seconds)
+Committed training epoch 40/200 (17.78 train seconds)
+Committed training epoch 60/200 (26.14 train seconds)
+Committed training epoch 80/200 (34.49 train seconds)
+Committed training epoch 100/200 (42.82 train seconds)
+Committed training epoch 120/200 (51.07 train seconds)
+Committed training epoch 140/200 (59.40 train seconds)
+Committed training epoch 160/200 (68.28 train seconds)
+Committed training epoch 180/200 (76.57 train seconds)
+Committed training epoch 200/200 (84.87 train seconds)
+Audit complete. Evaluation seconds: 0.498458082
+
+[kc-sweep-t20-v1/charged/lru/seed44]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (8.62 train seconds)
+Committed training epoch 40/200 (17.20 train seconds)
+Committed training epoch 60/200 (25.78 train seconds)
+Committed training epoch 80/200 (34.58 train seconds)
+Committed training epoch 100/200 (45.16 train seconds)
+Committed training epoch 120/200 (54.00 train seconds)
+Committed training epoch 140/200 (62.68 train seconds)
+Committed training epoch 160/200 (71.38 train seconds)
+Committed training epoch 180/200 (79.92 train seconds)
+Committed training epoch 200/200 (88.46 train seconds)
+Audit complete. Evaluation seconds: 0.348695879
+
+[kc-sweep-t20-v1/gravity/free/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (8.65 train seconds)
+Committed training epoch 40/200 (17.39 train seconds)
+Committed training epoch 60/200 (26.16 train seconds)
+Committed training epoch 80/200 (35.05 train seconds)
+Committed training epoch 100/200 (44.08 train seconds)
+Committed training epoch 120/200 (52.74 train seconds)
+Committed training epoch 140/200 (61.90 train seconds)
+Committed training epoch 160/200 (70.51 train seconds)
+Committed training epoch 180/200 (79.06 train seconds)
+Committed training epoch 200/200 (87.86 train seconds)
+Audit complete. Evaluation seconds: 0.364001045
+
+[kc-sweep-t20-v1/gravity/free/seed43]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (8.55 train seconds)
+Committed training epoch 40/200 (16.89 train seconds)
+Committed training epoch 60/200 (25.43 train seconds)
+Committed training epoch 80/200 (33.80 train seconds)
+Committed training epoch 100/200 (42.19 train seconds)
+Committed training epoch 120/200 (50.65 train seconds)
+Committed training epoch 140/200 (59.16 train seconds)
+Committed training epoch 160/200 (67.67 train seconds)
+Committed training epoch 180/200 (76.03 train seconds)
+Committed training epoch 200/200 (84.41 train seconds)
+Audit complete. Evaluation seconds: 0.341971346
+
+[kc-sweep-t20-v1/gravity/free/seed44]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (9.38 train seconds)
+Committed training epoch 40/200 (18.05 train seconds)
+Committed training epoch 60/200 (27.20 train seconds)
+Committed training epoch 80/200 (35.80 train seconds)
+Committed training epoch 100/200 (44.25 train seconds)
+Committed training epoch 120/200 (52.72 train seconds)
+Committed training epoch 140/200 (61.14 train seconds)
+Committed training epoch 160/200 (69.49 train seconds)
+Committed training epoch 180/200 (78.13 train seconds)
+Committed training epoch 200/200 (86.85 train seconds)
+Audit complete. Evaluation seconds: 0.333563977
+
+[kc-sweep-t20-v1/gravity/kc/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (30.32 train seconds)
+Committed training epoch 40/200 (59.27 train seconds)
+Committed training epoch 60/200 (87.78 train seconds)
+Committed training epoch 80/200 (116.16 train seconds)
+Committed training epoch 100/200 (144.79 train seconds)
+Committed training epoch 120/200 (173.41 train seconds)
+Committed training epoch 140/200 (201.48 train seconds)
+Committed training epoch 160/200 (229.95 train seconds)
+Committed training epoch 180/200 (258.36 train seconds)
+Committed training epoch 200/200 (286.27 train seconds)
+Audit complete. Evaluation seconds: 2.0027782
+
+[kc-sweep-t20-v1/gravity/kc/seed43]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (30.35 train seconds)
+Committed training epoch 40/200 (59.53 train seconds)
+Committed training epoch 60/200 (88.17 train seconds)
+Committed training epoch 80/200 (116.40 train seconds)
+Committed training epoch 100/200 (144.64 train seconds)
+Committed training epoch 120/200 (173.15 train seconds)
+Committed training epoch 140/200 (201.65 train seconds)
+Committed training epoch 160/200 (230.39 train seconds)
+Committed training epoch 180/200 (258.73 train seconds)
+Committed training epoch 200/200 (287.17 train seconds)
+Audit complete. Evaluation seconds: 1.97668774
+
+[kc-sweep-t20-v1/gravity/kc/seed44]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (30.01 train seconds)
+Committed training epoch 40/200 (58.70 train seconds)
+Committed training epoch 60/200 (86.46 train seconds)
+Committed training epoch 80/200 (113.69 train seconds)
+Committed training epoch 100/200 (141.54 train seconds)
+Committed training epoch 120/200 (169.63 train seconds)
+Committed training epoch 140/200 (196.81 train seconds)
+Committed training epoch 160/200 (224.36 train seconds)
+Committed training epoch 180/200 (252.40 train seconds)
+Committed training epoch 200/200 (279.73 train seconds)
+Audit complete. Evaluation seconds: 1.88257034
+
+[kc-sweep-t20-v1/gravity/kc_fd/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (30.99 train seconds)
+Committed training epoch 40/200 (60.31 train seconds)
+Committed training epoch 60/200 (88.37 train seconds)
+Committed training epoch 80/200 (116.84 train seconds)
+Committed training epoch 100/200 (145.11 train seconds)
+Committed training epoch 120/200 (173.56 train seconds)
+Committed training epoch 140/200 (201.43 train seconds)
+Committed training epoch 160/200 (229.67 train seconds)
+Committed training epoch 180/200 (258.19 train seconds)
+Committed training epoch 200/200 (286.10 train seconds)
+Audit complete. Evaluation seconds: 2.03426733
+
+[kc-sweep-t20-v1/gravity/kc_fd/seed43]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (28.76 train seconds)
+Committed training epoch 40/200 (58.25 train seconds)
+Committed training epoch 60/200 (88.79 train seconds)
+Committed training epoch 80/200 (117.76 train seconds)
+Committed training epoch 100/200 (146.63 train seconds)
+Committed training epoch 120/200 (175.80 train seconds)
+Committed training epoch 140/200 (205.40 train seconds)
+Committed training epoch 160/200 (234.21 train seconds)
+Committed training epoch 180/200 (263.21 train seconds)
+Committed training epoch 200/200 (292.05 train seconds)
+Audit complete. Evaluation seconds: 1.71690001
+
+[kc-sweep-t20-v1/gravity/kc_fd/seed44]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (28.47 train seconds)
+Committed training epoch 40/200 (57.43 train seconds)
+Committed training epoch 60/200 (86.55 train seconds)
+Committed training epoch 80/200 (114.59 train seconds)
+Committed training epoch 100/200 (142.77 train seconds)
+Committed training epoch 120/200 (171.24 train seconds)
+Committed training epoch 140/200 (199.47 train seconds)
+Committed training epoch 160/200 (227.62 train seconds)
+Committed training epoch 180/200 (255.92 train seconds)
+Committed training epoch 200/200 (284.15 train seconds)
+Audit complete. Evaluation seconds: 1.66642114
+
+[kc-sweep-t20-v1/gravity/level_b/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (7.95 train seconds)
+Committed training epoch 40/200 (15.93 train seconds)
+Committed training epoch 60/200 (23.90 train seconds)
+Committed training epoch 80/200 (31.80 train seconds)
+Committed training epoch 100/200 (40.29 train seconds)
+Committed training epoch 120/200 (48.54 train seconds)
+Committed training epoch 140/200 (56.76 train seconds)
+Committed training epoch 160/200 (65.17 train seconds)
+Committed training epoch 180/200 (73.58 train seconds)
+Committed training epoch 200/200 (81.62 train seconds)
+Audit complete. Evaluation seconds: 0.314205402
+
+[kc-sweep-t20-v1/gravity/level_b/seed43]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (8.10 train seconds)
+Committed training epoch 40/200 (16.09 train seconds)
+Committed training epoch 60/200 (24.14 train seconds)
+Committed training epoch 80/200 (32.22 train seconds)
+Committed training epoch 100/200 (40.12 train seconds)
+Committed training epoch 120/200 (48.09 train seconds)
+Committed training epoch 140/200 (56.11 train seconds)
+Committed training epoch 160/200 (64.03 train seconds)
+Committed training epoch 180/200 (72.27 train seconds)
+Committed training epoch 200/200 (80.88 train seconds)
+Audit complete. Evaluation seconds: 0.307255967
+
+[kc-sweep-t20-v1/gravity/level_b/seed44]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (8.48 train seconds)
+Committed training epoch 40/200 (16.74 train seconds)
+Committed training epoch 60/200 (25.00 train seconds)
+Committed training epoch 80/200 (33.35 train seconds)
+Committed training epoch 100/200 (41.90 train seconds)
+Committed training epoch 120/200 (50.44 train seconds)
+Committed training epoch 140/200 (58.89 train seconds)
+Committed training epoch 160/200 (67.32 train seconds)
+Committed training epoch 180/200 (75.73 train seconds)
+Committed training epoch 200/200 (83.95 train seconds)
+Audit complete. Evaluation seconds: 0.318084743
+
+[kc-sweep-t20-v1/gravity/level_c/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (16.72 train seconds)
+Committed training epoch 40/200 (32.92 train seconds)
+Committed training epoch 60/200 (49.09 train seconds)
+Committed training epoch 80/200 (65.36 train seconds)
+Committed training epoch 100/200 (81.29 train seconds)
+Committed training epoch 120/200 (97.34 train seconds)
+Committed training epoch 140/200 (113.26 train seconds)
+Committed training epoch 160/200 (129.58 train seconds)
+Committed training epoch 180/200 (145.62 train seconds)
+Committed training epoch 200/200 (161.83 train seconds)
+Audit complete. Evaluation seconds: 0.598327396
+
+[kc-sweep-t20-v1/gravity/level_c/seed43]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (16.28 train seconds)
+Committed training epoch 40/200 (33.06 train seconds)
+Committed training epoch 60/200 (50.10 train seconds)
+Committed training epoch 80/200 (66.17 train seconds)
+Committed training epoch 100/200 (82.34 train seconds)
+Committed training epoch 120/200 (98.34 train seconds)
+Committed training epoch 140/200 (114.28 train seconds)
+Committed training epoch 160/200 (130.15 train seconds)
+Committed training epoch 180/200 (145.70 train seconds)
+Committed training epoch 200/200 (161.21 train seconds)
+Audit complete. Evaluation seconds: 0.58606849
+
+[kc-sweep-t20-v1/gravity/level_c/seed44]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (16.23 train seconds)
+Committed training epoch 40/200 (32.92 train seconds)
+Committed training epoch 60/200 (49.20 train seconds)
+Committed training epoch 80/200 (65.50 train seconds)
+Committed training epoch 100/200 (81.56 train seconds)
+Committed training epoch 120/200 (97.71 train seconds)
+Committed training epoch 140/200 (117.56 train seconds)
+Committed training epoch 160/200 (133.73 train seconds)
+Committed training epoch 180/200 (149.94 train seconds)
+Committed training epoch 200/200 (166.07 train seconds)
+Audit complete. Evaluation seconds: 0.55565709
+
+[kc-sweep-t20-v1/gravity/lru/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (8.97 train seconds)
+Committed training epoch 40/200 (17.67 train seconds)
+Committed training epoch 60/200 (26.74 train seconds)
+Committed training epoch 80/200 (35.79 train seconds)
+Committed training epoch 100/200 (44.72 train seconds)
+Committed training epoch 120/200 (53.68 train seconds)
+Committed training epoch 140/200 (62.41 train seconds)
+Committed training epoch 160/200 (71.02 train seconds)
+Committed training epoch 180/200 (79.85 train seconds)
+Committed training epoch 200/200 (88.77 train seconds)
+Audit complete. Evaluation seconds: 0.384552134
+
+[kc-sweep-t20-v1/gravity/lru/seed43]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (9.33 train seconds)
+Committed training epoch 40/200 (17.71 train seconds)
+Committed training epoch 60/200 (26.11 train seconds)
+Committed training epoch 80/200 (34.58 train seconds)
+Committed training epoch 100/200 (42.89 train seconds)
+Committed training epoch 120/200 (51.30 train seconds)
+Committed training epoch 140/200 (59.73 train seconds)
+Committed training epoch 160/200 (68.18 train seconds)
+Committed training epoch 180/200 (76.60 train seconds)
+Committed training epoch 200/200 (85.03 train seconds)
+Audit complete. Evaluation seconds: 0.539699306
+
+[kc-sweep-t20-v1/gravity/lru/seed44]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (8.39 train seconds)
+Committed training epoch 40/200 (16.80 train seconds)
+Committed training epoch 60/200 (25.41 train seconds)
+Committed training epoch 80/200 (34.01 train seconds)
+Committed training epoch 100/200 (42.61 train seconds)
+Committed training epoch 120/200 (51.29 train seconds)
+Committed training epoch 140/200 (60.02 train seconds)
+Committed training epoch 160/200 (69.17 train seconds)
+Committed training epoch 180/200 (78.32 train seconds)
+Committed training epoch 200/200 (87.30 train seconds)
+Audit complete. Evaluation seconds: 0.358907456
+
+[kc-sweep-t20-v1/spring/free/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (8.75 train seconds)
+Committed training epoch 40/200 (17.81 train seconds)
+Committed training epoch 60/200 (26.92 train seconds)
+Committed training epoch 80/200 (36.04 train seconds)
+Committed training epoch 100/200 (44.81 train seconds)
+Committed training epoch 120/200 (53.32 train seconds)
+Committed training epoch 140/200 (61.67 train seconds)
+Committed training epoch 160/200 (70.38 train seconds)
+Committed training epoch 180/200 (78.73 train seconds)
+Committed training epoch 200/200 (87.08 train seconds)
+Audit complete. Evaluation seconds: 0.328057491
+
+[kc-sweep-t20-v1/spring/free/seed43]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (8.73 train seconds)
+Committed training epoch 40/200 (17.33 train seconds)
+Committed training epoch 60/200 (25.83 train seconds)
+Committed training epoch 80/200 (34.73 train seconds)
+Committed training epoch 100/200 (43.39 train seconds)
+Committed training epoch 120/200 (52.45 train seconds)
+Committed training epoch 140/200 (61.11 train seconds)
+Committed training epoch 160/200 (69.82 train seconds)
+Committed training epoch 180/200 (78.89 train seconds)
+Committed training epoch 200/200 (87.53 train seconds)
+Audit complete. Evaluation seconds: 0.354671518
+
+[kc-sweep-t20-v1/spring/free/seed44]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (9.50 train seconds)
+Committed training epoch 40/200 (18.40 train seconds)
+Committed training epoch 60/200 (27.11 train seconds)
+Committed training epoch 80/200 (35.71 train seconds)
+Committed training epoch 100/200 (44.19 train seconds)
+Committed training epoch 120/200 (52.66 train seconds)
+Committed training epoch 140/200 (61.22 train seconds)
+Committed training epoch 160/200 (69.73 train seconds)
+Committed training epoch 180/200 (78.38 train seconds)
+Committed training epoch 200/200 (86.91 train seconds)
+Audit complete. Evaluation seconds: 0.344628401
+
+[kc-sweep-t20-v1/spring/kc/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (27.26 train seconds)
+Committed training epoch 40/200 (54.81 train seconds)
+Committed training epoch 60/200 (82.15 train seconds)
+Committed training epoch 80/200 (109.45 train seconds)
+Committed training epoch 100/200 (137.27 train seconds)
+Committed training epoch 120/200 (166.24 train seconds)
+Committed training epoch 140/200 (195.85 train seconds)
+Committed training epoch 160/200 (225.14 train seconds)
+Committed training epoch 180/200 (255.29 train seconds)
+Committed training epoch 200/200 (284.92 train seconds)
+Audit complete. Evaluation seconds: 1.8153346
+
+[kc-sweep-t20-v1/spring/kc/seed43]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (29.85 train seconds)
+Committed training epoch 40/200 (58.55 train seconds)
+Committed training epoch 60/200 (88.05 train seconds)
+Committed training epoch 80/200 (117.48 train seconds)
+Committed training epoch 100/200 (145.99 train seconds)
+Committed training epoch 120/200 (175.22 train seconds)
+Committed training epoch 140/200 (203.92 train seconds)
+Committed training epoch 160/200 (232.94 train seconds)
+Committed training epoch 180/200 (262.32 train seconds)
+Committed training epoch 200/200 (292.01 train seconds)
+Audit complete. Evaluation seconds: 2.0565335
+
+[kc-sweep-t20-v1/spring/kc/seed44]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (28.48 train seconds)
+Committed training epoch 40/200 (57.50 train seconds)
+Committed training epoch 60/200 (85.64 train seconds)
+Committed training epoch 80/200 (114.00 train seconds)
+Committed training epoch 100/200 (142.04 train seconds)
+Committed training epoch 120/200 (170.74 train seconds)
+Committed training epoch 140/200 (198.99 train seconds)
+Committed training epoch 160/200 (227.85 train seconds)
+Committed training epoch 180/200 (257.79 train seconds)
+Committed training epoch 200/200 (286.98 train seconds)
+Audit complete. Evaluation seconds: 1.62852026
+
+[kc-sweep-t20-v1/spring/kc_fd/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (31.90 train seconds)
+Committed training epoch 40/200 (63.29 train seconds)
+Committed training epoch 60/200 (94.77 train seconds)
+Committed training epoch 80/200 (126.64 train seconds)
+Committed training epoch 100/200 (157.84 train seconds)
+Committed training epoch 120/200 (188.66 train seconds)
+Committed training epoch 140/200 (218.10 train seconds)
+Committed training epoch 160/200 (247.33 train seconds)
+Committed training epoch 180/200 (277.03 train seconds)
+Committed training epoch 200/200 (306.93 train seconds)
+Audit complete. Evaluation seconds: 1.82172776
+
+[kc-sweep-t20-v1/spring/kc_fd/seed43]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (29.86 train seconds)
+Committed training epoch 40/200 (58.92 train seconds)
+Committed training epoch 60/200 (88.01 train seconds)
+Committed training epoch 80/200 (118.02 train seconds)
+Committed training epoch 100/200 (147.40 train seconds)
+Committed training epoch 120/200 (176.55 train seconds)
+Committed training epoch 140/200 (205.66 train seconds)
+Committed training epoch 160/200 (234.66 train seconds)
+Committed training epoch 180/200 (263.90 train seconds)
+Committed training epoch 200/200 (293.05 train seconds)
+Audit complete. Evaluation seconds: 2.00108153
+
+[kc-sweep-t20-v1/spring/kc_fd/seed44]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (29.77 train seconds)
+Committed training epoch 40/200 (59.44 train seconds)
+Committed training epoch 60/200 (89.51 train seconds)
+Committed training epoch 80/200 (119.43 train seconds)
+Committed training epoch 100/200 (149.17 train seconds)
+Committed training epoch 120/200 (178.77 train seconds)
+Committed training epoch 140/200 (208.35 train seconds)
+Committed training epoch 160/200 (238.87 train seconds)
+Committed training epoch 180/200 (268.34 train seconds)
+Committed training epoch 200/200 (297.64 train seconds)
+Audit complete. Evaluation seconds: 1.6920063
+
+[kc-sweep-t20-v1/spring/level_b/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (8.01 train seconds)
+Committed training epoch 40/200 (16.33 train seconds)
+Committed training epoch 60/200 (24.38 train seconds)
+Committed training epoch 80/200 (32.41 train seconds)
+Committed training epoch 100/200 (40.50 train seconds)
+Committed training epoch 120/200 (48.74 train seconds)
+Committed training epoch 140/200 (56.83 train seconds)
+Committed training epoch 160/200 (64.85 train seconds)
+Committed training epoch 180/200 (72.75 train seconds)
+Committed training epoch 200/200 (80.75 train seconds)
+Audit complete. Evaluation seconds: 0.31014735
+
+[kc-sweep-t20-v1/spring/level_b/seed43]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (8.15 train seconds)
+Committed training epoch 40/200 (16.24 train seconds)
+Committed training epoch 60/200 (24.26 train seconds)
+Committed training epoch 80/200 (32.29 train seconds)
+Committed training epoch 100/200 (40.47 train seconds)
+Committed training epoch 120/200 (48.51 train seconds)
+Committed training epoch 140/200 (56.70 train seconds)
+Committed training epoch 160/200 (64.84 train seconds)
+Committed training epoch 180/200 (72.89 train seconds)
+Committed training epoch 200/200 (81.07 train seconds)
+Audit complete. Evaluation seconds: 0.309651123
+
+[kc-sweep-t20-v1/spring/level_b/seed44]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (8.22 train seconds)
+Committed training epoch 40/200 (16.47 train seconds)
+Committed training epoch 60/200 (24.68 train seconds)
+Committed training epoch 80/200 (32.82 train seconds)
+Committed training epoch 100/200 (40.99 train seconds)
+Committed training epoch 120/200 (49.26 train seconds)
+Committed training epoch 140/200 (57.47 train seconds)
+Committed training epoch 160/200 (65.66 train seconds)
+Committed training epoch 180/200 (73.82 train seconds)
+Committed training epoch 200/200 (81.95 train seconds)
+Audit complete. Evaluation seconds: 0.305167734
+
+[kc-sweep-t20-v1/spring/level_c/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (13.17 train seconds)
+Committed training epoch 40/200 (25.85 train seconds)
+Committed training epoch 60/200 (38.02 train seconds)
+Committed training epoch 80/200 (50.10 train seconds)
+Committed training epoch 100/200 (62.11 train seconds)
+Committed training epoch 120/200 (74.02 train seconds)
+Committed training epoch 140/200 (86.12 train seconds)
+Committed training epoch 160/200 (98.08 train seconds)
+Committed training epoch 180/200 (110.16 train seconds)
+Committed training epoch 200/200 (122.08 train seconds)
+Audit complete. Evaluation seconds: 0.491125421
+
+[kc-sweep-t20-v1/spring/level_c/seed43]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (12.09 train seconds)
+Committed training epoch 40/200 (24.11 train seconds)
+Committed training epoch 60/200 (36.19 train seconds)
+Committed training epoch 80/200 (48.30 train seconds)
+Committed training epoch 100/200 (60.70 train seconds)
+Committed training epoch 120/200 (73.06 train seconds)
+Committed training epoch 140/200 (85.24 train seconds)
+Committed training epoch 160/200 (97.25 train seconds)
+Committed training epoch 180/200 (109.25 train seconds)
+Committed training epoch 200/200 (121.53 train seconds)
+Audit complete. Evaluation seconds: 0.475879907
+
+[kc-sweep-t20-v1/spring/level_c/seed44]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (12.68 train seconds)
+Committed training epoch 40/200 (25.68 train seconds)
+Committed training epoch 60/200 (38.10 train seconds)
+Committed training epoch 80/200 (50.60 train seconds)
+Committed training epoch 100/200 (63.27 train seconds)
+Committed training epoch 120/200 (75.96 train seconds)
+Committed training epoch 140/200 (88.34 train seconds)
+Committed training epoch 160/200 (100.71 train seconds)
+Committed training epoch 180/200 (113.05 train seconds)
+Committed training epoch 200/200 (125.83 train seconds)
+Audit complete. Evaluation seconds: 0.514428283
+
+[kc-sweep-t20-v1/spring/lru/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (8.57 train seconds)
+Committed training epoch 40/200 (17.14 train seconds)
+Committed training epoch 60/200 (25.80 train seconds)
+Committed training epoch 80/200 (34.32 train seconds)
+Committed training epoch 100/200 (43.33 train seconds)
+Committed training epoch 120/200 (52.31 train seconds)
+Committed training epoch 140/200 (60.88 train seconds)
+Committed training epoch 160/200 (69.52 train seconds)
+Committed training epoch 180/200 (78.32 train seconds)
+Committed training epoch 200/200 (86.87 train seconds)
+Audit complete. Evaluation seconds: 0.354673543
+
+[kc-sweep-t20-v1/spring/lru/seed43]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (8.84 train seconds)
+Committed training epoch 40/200 (17.59 train seconds)
+Committed training epoch 60/200 (26.14 train seconds)
+Committed training epoch 80/200 (35.81 train seconds)
+Committed training epoch 100/200 (44.97 train seconds)
+Committed training epoch 120/200 (53.85 train seconds)
+Committed training epoch 140/200 (63.23 train seconds)
+Committed training epoch 160/200 (71.82 train seconds)
+Committed training epoch 180/200 (80.51 train seconds)
+Committed training epoch 200/200 (89.34 train seconds)
+Audit complete. Evaluation seconds: 0.3500228
+
+[kc-sweep-t20-v1/spring/lru/seed44]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (9.20 train seconds)
+Committed training epoch 40/200 (17.85 train seconds)
+Committed training epoch 60/200 (26.61 train seconds)
+Committed training epoch 80/200 (35.22 train seconds)
+Committed training epoch 100/200 (43.80 train seconds)
+Committed training epoch 120/200 (52.25 train seconds)
+Committed training epoch 140/200 (60.78 train seconds)
+Committed training epoch 160/200 (69.26 train seconds)
+Committed training epoch 180/200 (77.78 train seconds)
+Committed training epoch 200/200 (86.73 train seconds)
+Audit complete. Evaluation seconds: 0.358375096
+
+[kc-sweep-t20-v1-bs32/charged/free/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (27.34 train seconds)
+Committed training epoch 40/200 (53.30 train seconds)
+Committed training epoch 60/200 (79.53 train seconds)
+Committed training epoch 80/200 (105.57 train seconds)
+Committed training epoch 100/200 (131.47 train seconds)
+Committed training epoch 120/200 (157.48 train seconds)
+Committed training epoch 140/200 (184.02 train seconds)
+Committed training epoch 160/200 (209.96 train seconds)
+Committed training epoch 180/200 (235.46 train seconds)
+Committed training epoch 200/200 (261.01 train seconds)
+Audit complete. Evaluation seconds: 0.503771784
+
+[kc-sweep-t20-v1-bs32/charged/kc/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (91.29 train seconds)
+Committed training epoch 40/200 (178.22 train seconds)
+Committed training epoch 60/200 (264.45 train seconds)
+Committed training epoch 80/200 (351.92 train seconds)
+Committed training epoch 100/200 (439.66 train seconds)
+Committed training epoch 120/200 (526.76 train seconds)
+Committed training epoch 140/200 (610.69 train seconds)
+Committed training epoch 160/200 (694.86 train seconds)
+Committed training epoch 180/200 (779.44 train seconds)
+Committed training epoch 200/200 (871.35 train seconds)
+Audit complete. Evaluation seconds: 2.02515408
+
+[kc-sweep-t20-v1-bs32/charged/kc_fd/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (93.36 train seconds)
+Committed training epoch 40/200 (185.74 train seconds)
+Committed training epoch 60/200 (276.68 train seconds)
+Committed training epoch 80/200 (367.32 train seconds)
+Committed training epoch 100/200 (456.42 train seconds)
+Committed training epoch 120/200 (546.79 train seconds)
+Committed training epoch 140/200 (639.11 train seconds)
+Committed training epoch 160/200 (731.92 train seconds)
+Committed training epoch 180/200 (823.22 train seconds)
+Committed training epoch 200/200 (916.07 train seconds)
+Audit complete. Evaluation seconds: 2.12788521
+
+[kc-sweep-t20-v1-bs32/charged/level_b/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (25.65 train seconds)
+Committed training epoch 40/200 (50.67 train seconds)
+Committed training epoch 60/200 (77.21 train seconds)
+Committed training epoch 80/200 (104.46 train seconds)
+Committed training epoch 100/200 (130.12 train seconds)
+Committed training epoch 120/200 (155.99 train seconds)
+Committed training epoch 140/200 (181.28 train seconds)
+Committed training epoch 160/200 (206.36 train seconds)
+Committed training epoch 180/200 (231.08 train seconds)
+Committed training epoch 200/200 (256.39 train seconds)
+Audit complete. Evaluation seconds: 0.317868658
+
+[kc-sweep-t20-v1-bs32/charged/level_c/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (39.23 train seconds)
+Committed training epoch 40/200 (79.55 train seconds)
+Committed training epoch 60/200 (118.17 train seconds)
+Committed training epoch 80/200 (156.83 train seconds)
+Committed training epoch 100/200 (195.34 train seconds)
+Committed training epoch 120/200 (233.96 train seconds)
+Committed training epoch 140/200 (272.41 train seconds)
+Committed training epoch 160/200 (312.92 train seconds)
+Committed training epoch 180/200 (351.90 train seconds)
+Committed training epoch 200/200 (390.58 train seconds)
+Audit complete. Evaluation seconds: 0.576518709
+
+[kc-sweep-t20-v1-bs32/charged/lru/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (29.08 train seconds)
+Committed training epoch 40/200 (57.30 train seconds)
+Committed training epoch 60/200 (85.40 train seconds)
+Committed training epoch 80/200 (113.27 train seconds)
+Committed training epoch 100/200 (140.92 train seconds)
+Committed training epoch 120/200 (168.90 train seconds)
+Committed training epoch 140/200 (196.89 train seconds)
+Committed training epoch 160/200 (224.54 train seconds)
+Committed training epoch 180/200 (252.65 train seconds)
+Committed training epoch 200/200 (280.73 train seconds)
+Audit complete. Evaluation seconds: 0.351647086
+
+[kc-sweep-t20-v1-fp32/charged/free/seed42]
+Evaluation only. Loaded epoch-200 checkpoint.
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Audit complete. Evaluation seconds: 0.334109081
+
+[kc-sweep-t20-v1-fp32/charged/kc/seed42]
+Evaluation only. Loaded epoch-200 checkpoint.
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Audit complete. Evaluation seconds: 2.1374829
+
+[kc-sweep-t20-v1-fp32/charged/kc_fd/seed42]
+Evaluation only. Loaded epoch-200 checkpoint.
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Audit complete. Evaluation seconds: 1.81340363
+
+[kc-sweep-t20-v1-fp32/charged/level_b/seed42]
+Evaluation only. Loaded epoch-200 checkpoint.
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Audit complete. Evaluation seconds: 0.310662787
+
+[kc-sweep-t20-v1-fp32/charged/level_c/seed42]
+Evaluation only. Loaded epoch-200 checkpoint.
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Audit complete. Evaluation seconds: 0.469942894
+
+[kc-sweep-t20-v1-fp32/charged/lru/seed42]
+Evaluation only. Loaded epoch-200 checkpoint.
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Audit complete. Evaluation seconds: 0.359486722
+
+[kc-sweep-t20-v1-fp64/charged/free/seed42]
+Evaluation only. Loaded epoch-200 checkpoint.
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Audit complete. Evaluation seconds: 0.427335912
+
+[kc-sweep-t20-v1-fp64/charged/kc/seed42]
+Evaluation only. Loaded epoch-200 checkpoint.
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Audit complete. Evaluation seconds: 2.11598406
+
+[kc-sweep-t20-v1-fp64/charged/kc_fd/seed42]
+Evaluation only. Loaded epoch-200 checkpoint.
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Audit complete. Evaluation seconds: 1.44860222
+
+[kc-sweep-t20-v1-fp64/charged/level_b/seed42]
+Evaluation only. Loaded epoch-200 checkpoint.
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Audit complete. Evaluation seconds: 0.566631806
+
+[kc-sweep-t20-v1-fp64/charged/lru/seed42]
+Evaluation only. Loaded epoch-200 checkpoint.
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Audit complete. Evaluation seconds: 0.703125773
+
+[kc-sweep-t20-v1-fp64-level-c/charged/level_c/seed42]
+Evaluation only. Loaded epoch-200 checkpoint.
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Audit complete. Evaluation seconds: 1.42406525
+
+[kc-sweep-t20-v1-vel/charged/free/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (8.60 train seconds)
+Committed training epoch 40/200 (17.33 train seconds)
+Committed training epoch 60/200 (26.00 train seconds)
+Committed training epoch 80/200 (34.55 train seconds)
+Committed training epoch 100/200 (43.25 train seconds)
+Committed training epoch 120/200 (52.02 train seconds)
+Committed training epoch 140/200 (60.90 train seconds)
+Committed training epoch 160/200 (69.75 train seconds)
+Committed training epoch 180/200 (78.56 train seconds)
+Committed training epoch 200/200 (87.50 train seconds)
+Audit complete. Evaluation seconds: 0.347268069
+
+[kc-sweep-t20-v1-vel/charged/kc/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (30.02 train seconds)
+Committed training epoch 40/200 (58.90 train seconds)
+Committed training epoch 60/200 (88.46 train seconds)
+Committed training epoch 80/200 (116.48 train seconds)
+Committed training epoch 100/200 (144.62 train seconds)
+Committed training epoch 120/200 (172.79 train seconds)
+Committed training epoch 140/200 (201.10 train seconds)
+Committed training epoch 160/200 (229.12 train seconds)
+Committed training epoch 180/200 (257.60 train seconds)
+Committed training epoch 200/200 (285.30 train seconds)
+Audit complete. Evaluation seconds: 1.58075386
+
+[kc-sweep-t20-v1-vel/charged/kc_fd/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (29.42 train seconds)
+Committed training epoch 40/200 (59.78 train seconds)
+Committed training epoch 60/200 (90.03 train seconds)
+Committed training epoch 80/200 (119.86 train seconds)
+Committed training epoch 100/200 (149.27 train seconds)
+Committed training epoch 120/200 (178.88 train seconds)
+Committed training epoch 140/200 (208.04 train seconds)
+Committed training epoch 160/200 (237.31 train seconds)
+Committed training epoch 180/200 (266.63 train seconds)
+Committed training epoch 200/200 (295.65 train seconds)
+Audit complete. Evaluation seconds: 1.63156975
+
+[kc-sweep-t20-v1-vel/charged/level_b/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (8.51 train seconds)
+Committed training epoch 40/200 (16.54 train seconds)
+Committed training epoch 60/200 (24.59 train seconds)
+Committed training epoch 80/200 (32.52 train seconds)
+Committed training epoch 100/200 (40.53 train seconds)
+Committed training epoch 120/200 (48.49 train seconds)
+Committed training epoch 140/200 (56.40 train seconds)
+Committed training epoch 160/200 (64.29 train seconds)
+Committed training epoch 180/200 (72.18 train seconds)
+Committed training epoch 200/200 (80.19 train seconds)
+Audit complete. Evaluation seconds: 0.333229315
+
+[kc-sweep-t20-v1-vel/charged/level_c/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (14.28 train seconds)
+Committed training epoch 40/200 (26.96 train seconds)
+Committed training epoch 60/200 (39.46 train seconds)
+Committed training epoch 80/200 (51.88 train seconds)
+Committed training epoch 100/200 (64.27 train seconds)
+Committed training epoch 120/200 (76.83 train seconds)
+Committed training epoch 140/200 (89.21 train seconds)
+Committed training epoch 160/200 (101.53 train seconds)
+Committed training epoch 180/200 (113.74 train seconds)
+Committed training epoch 200/200 (125.84 train seconds)
+Audit complete. Evaluation seconds: 0.456581762
+
+[kc-sweep-t20-v1-vel/charged/lru/seed42]
+PyTorch 2.11.0+cu130, CUDA 13.0, NVIDIA L4
+Committed training epoch 20/200 (8.98 train seconds)
+Committed training epoch 40/200 (17.56 train seconds)
+Committed training epoch 60/200 (26.57 train seconds)
+Committed training epoch 80/200 (35.47 train seconds)
+Committed training epoch 100/200 (44.16 train seconds)
+Committed training epoch 120/200 (53.23 train seconds)
+Committed training epoch 140/200 (62.04 train seconds)
+Committed training epoch 160/200 (70.92 train seconds)
+Committed training epoch 180/200 (79.95 train seconds)
+Committed training epoch 200/200 (88.66 train seconds)
+Audit complete. Evaluation seconds: 0.357792991

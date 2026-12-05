@@ -1,8 +1,15 @@
+---
+title: Kronecker–Cayley N-body Conservation
+sdk: static
+license: apache-2.0
+tags: [neurips2026-repro, paper-2611.02174]
+---
+
 # Kronecker–Cayley Stable SSM · N-Body Conservation (`arXiv:2611.02174v2`)
 
-**Status: Scaffolded & offline-verified (GPU dataset generation, L4 Pilot, and Table 20/23 sweep NOT RUN)**
-
 Independent reproduction and code-level audit of *Beyond Unit-Circle Eigenvalues: Invariant Bases for Stable State Space Dynamics* ([arXiv:2611.02174v2](https://arxiv.org/abs/2611.02174v2)), targeting **Table 20 (Page 30)** and **Table 23 (Page 31)**: 1,000-step linear momentum, angular momentum, and spring energy drift across `charged`, `gravity`, and `spring` N-body systems (seeds `42, 43, 44`).
+
+The [paper report](PAPER_REPORT.md) gives the verdict, comparisons, and charged seed-42 interventions. The [per-fit CSV](figures/kc_nbody_per_fit.csv), [control CSV](figures/kc_nbody_controls.csv), and [billing summary](claims/nbody_conservation/logs/billing_summary.json) provide the underlying values.
 
 ## Pinned Upstream Repositories (All MIT-Licensed)
 
@@ -14,8 +21,9 @@ Independent reproduction and code-level audit of *Beyond Unit-Circle Eigenvalues
 
 ## Static Audit Highlights
 
-1. **Untrained Velocity Readout (`training/nbody_train.py:147`):** Position-only MSE loss leaves the velocity rows of the tied linear decoder (`dec.weight[dim:]`, `dec.bias[dim:]`) with **identically zero gradient**. Conservation of decoded linear momentum under `tied` relies purely on algebraic zero-mode conservation ($\sum_i z_i = \text{const}$), not accurate velocity rollout; our harness logs independent `p1_vel_mse` and supports `--supervise-vel` controls.
-2. **Protocol Controls:** Adds explicit controls for batch size (`100` script vs. `32` `configs/nbody_egnn.yaml`) and rollout precision (`upstream` KC-only `float64` vs. uniform `all_fp64` and `all_fp32`).
+1. Position-only MSE leaves the tied decoder's velocity rows with zero direct gradient. The tied readout maps the invariant latent sum to both decoded total momentum and decoded center of mass. Protocol 1 independently tracks position and velocity accuracy, ground-truth momentum error, and center-of-mass position.
+2. The executable batch size is `100`. The upstream config specifies `32`. The controls compare those sizes, direct velocity supervision, and three Protocol 2 precision paths using the same trained weights.
+3. The upstream spring energy metric is kinetic-energy drift. The paper's physical interpretation also discusses spring potential energy.
 
 ## Local Setup & Offline Checks
 
@@ -27,3 +35,11 @@ PYTHONPATH=data/upstream/kronecker-cayley python -m pytest -v data/upstream/kron
 ```
 
 See [NOTES.md](NOTES.md) for the Pass 1–3 audit table and [`modal_app.py`](modal_app.py) for decoupled Modal dataset generation, L4 pilot, and Table 20/23 sweep entrypoints.
+
+To rebuild the exhibits from the 78 audit JSON files, point `--output-dir` at their common directory. The directory should contain the accepted Option 1 audits.
+
+```bash
+bash claims/nbody_conservation/run.sh --mode aggregate \
+  --output-dir outputs/nbody --results claims/nbody_conservation/results.json --verdict verified
+python claims/nbody_conservation/src/plot_kc_nbody.py --figures-dir figures
+```

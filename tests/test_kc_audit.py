@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import csv
 import json
 import math
 import sys
+from collections import defaultdict
+from decimal import Decimal
 from pathlib import Path
 
 import numpy as np
 import pytest
+import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = ROOT / "claims" / "nbody_conservation" / "src"
@@ -40,6 +44,12 @@ def test_finite_geometric_mean_excludes_nonfinite_markers() -> None:
     assert empty_g is None and e_fin == 0 and e_tot == 3
 
 
+def test_com_distance_averages_particle_positions_before_norm() -> None:
+    initial = torch.zeros(2, 2, 2, dtype=torch.float64)
+    endpoint = torch.tensor([[[3.0, 4.0], [3.0, 4.0]], [[7.0, 1.0], [-7.0, -1.0]]])
+    assert audit_kc.com_distance(initial, endpoint) == 2.5
+
+
 def test_self_check_algebraic_and_velocity_gradient_proof() -> None:
     """Verify KC algebraic invariants and zero velocity-head gradients under position-only MSE."""
     res = audit_kc.run_self_check()
@@ -58,8 +68,8 @@ def test_self_check_algebraic_and_velocity_gradient_proof() -> None:
     assert res["unconstrained_decoder_200step_linmom_drift"] > 1e-2
 
 
-def test_smoke_fit_and_aggregate_synthetic_offline(tmp_path: Path) -> None:
-    """Run a tiny 2-epoch synthetic fit offline for KC/tied and KC/unconstrained and aggregate."""
+def test_smoke_fit_synthetic_offline(tmp_path: Path) -> None:
+    """Run a tiny 2-epoch synthetic fit offline for KC/tied and KC/unconstrained."""
     data_root = tmp_path / "data"
     charged_dir = data_root / "charged"
     charged_dir.mkdir(parents=True)
@@ -93,8 +103,13 @@ def test_smoke_fit_and_aggregate_synthetic_offline(tmp_path: Path) -> None:
         assert out["protocol2"]["linmom_drift"] is not None
         if decoder == "tied":
             assert out["protocol2"]["linmom_drift"] < 1e-4
+            assert out["protocol2"]["com_drift"] < 1e-5
         else:
             assert out["protocol2"]["linmom_drift"] > 1e-3
+        p1 = out["protocol1"]
+        assert p1["com_gt_disp"] > 0.1
+        assert abs(p1["com_pred_disp"] - p1["com_gt_disp"]) <= p1["com_err_vs_gt"] + 1e-6
+        assert p1["com_err_vs_gt"] <= p1["com_pred_disp"] + p1["com_gt_disp"] + 1e-6
 
     # Verify JSON round-trip validity on serialized audit.json
     parsed = json.loads((runs_dir / "charged" / "tied" / "audit.json").read_text(encoding="utf-8"))
@@ -137,3 +152,96 @@ def test_fit_checkpoint_resumes_training(tmp_path: Path) -> None:
     resumed = audit_kc.run_fit(output_dir=resumed_dir, commit_checkpoint=lambda: None, **fit_kwargs)
     assert resumed["protocol1"] == uninterrupted["protocol1"]
     assert resumed["protocol2"] == uninterrupted["protocol2"]
+
+
+@pytest.mark.parametrize("arm", ["kc", "level_c"])
+def test_fp64_uses_completed_checkpoint_without_training(tmp_path, monkeypatch, arm):
+    data = tmp_path / "data"
+    (data / "charged").mkdir(parents=True)
+    rng = np.random.default_rng(42)
+    for split in ("train", "test"):
+        for field in ("loc", "vel"):
+            np.save(data / "charged" / f"{field}_{split}_charged5_initvel1.npy",
+                    rng.normal(size=(4, 45, 3, 5)).astype(np.float32))
+    kwargs = dict(system="charged", arm=arm, decoder="tied", seed=42, data_root=data,
+                  epochs=1, batch_size=2, rollout_steps=20)
+    baseline = audit_kc.run_fit(output_dir=tmp_path / "fit", commit_checkpoint=lambda: None, **kwargs)
+
+    def unexpected_step(*_args, **_kwargs):
+        pytest.fail("An evaluation-only control called the optimizer")
+
+    monkeypatch.setattr(torch.optim.Adam, "step", unexpected_step)
+    audit = audit_kc.run_fit(output_dir=tmp_path / "eval", rollout_fp="all_fp64",
+                             evaluation_checkpoint=tmp_path / "fit/last.ckpt", **kwargs)
+    assert audit["timing"]["evaluation_only"]
+    assert baseline["protocol1"] == audit["protocol1"]
+    assert audit["protocol2"]["latent_dtype"] == "torch.complex128"
+    if arm == "kc":
+        assert audit["protocol2"]["laplacian_dtype"] == "torch.float64"
+        assert audit["protocol2"]["linmom_drift"] < 1e-12
+    else:
+        assert audit["protocol2"]["level_c_phase_dtype"] == "torch.float64"
+        assert baseline["protocol2"]["level_c_phase_dtype"] == "torch.float32"
+
+
+def test_aggregate_preserves_missing_seeds_and_csv_consistency(tmp_path):
+    runs, figures, logs = (tmp_path / folder for folder in ("runs", "figures", "logs"))
+    for config, variant in audit_kc.VARIANTS.items():
+        for system in audit_kc.SYSTEMS:
+            for arm_key, arm in audit_kc.ARM_SPECS.items():
+                for seed in audit_kc.SEEDS:
+                    if variant != "primary" and (system, seed) != ("charged", 42):
+                        continue
+                    p2 = dict.fromkeys(audit_kc.P2_METRICS, float(seed - 41))
+                    if (variant, system, arm_key, seed) == ("primary", "gravity", "free", 42):
+                        p2["linmom_drift"] = None
+                    p2.update(latent_dtype="torch.complex128", laplacian_dtype=None,
+                              level_c_phase_dtype="torch.float64")
+                    audit_kc.write_json_atomic(runs / variant / system / arm_key / str(seed) / "audit.json", {
+                        "schema": audit_kc.SCHEMA_VERSION, "upstream_sha": audit_kc.UPSTREAM_SHA,
+                        "system": system, "arm_key": arm_key, "seed": seed,
+                        "arm": arm["arm"], "decoder": arm["decoder"],
+                        "config": {**dict(zip(("batch_size", "supervise_vel", "rollout_fp"), config)),
+                                   "epochs": 200, "rollout_steps": 1000, "protocol2_batch": 256},
+                        "timing": {"train_elapsed_s": 3, "eval_elapsed_s": 2, "total_elapsed_s": 5,
+                                   "evaluation_only": variant in ("all_fp32", "all_fp64")},
+                        "resources": {"peak_cuda_mib": 100},
+                        "protocol1": dict.fromkeys(audit_kc.P1_METRICS, 1.0), "protocol2": p2,
+                    })
+    result_file = tmp_path / "results.json"
+    summary = audit_kc.run_aggregate(runs, figures, logs, result_file)
+    results = json.loads(result_file.read_text(encoding="utf-8"))
+    assert (summary["primary_fit_count"], summary["total_audit_records"]) == (54, 78)
+    assert all(q["tolerance"] == {"rel": 0.5} for q in results["quantities"])
+    gravity_free = next(q for q in results["quantities"] if q["key"] == "gravity_free_linmom_drift")
+    assert gravity_free["measured"] is None
+    assert [r["measured"] for r in gravity_free["per_seed"]] == [None, 2.0, 3.0]
+    assert gravity_free["geom_mean"] == pytest.approx(math.sqrt(6))
+    with (figures / "kc_nbody_per_fit.csv").open(newline="", encoding="utf-8") as stream:
+        per_fit = list(csv.DictReader(stream))
+    with (figures / "kc_nbody_summary.csv").open(newline="", encoding="utf-8") as stream:
+        aggregate = {(r["system"], r["arm_key"]): r for r in csv.DictReader(stream)}
+    with (figures / "kc_nbody_controls.csv").open(newline="", encoding="utf-8") as stream:
+        assert len(list(csv.DictReader(stream))) == 30
+    assert len(per_fit) == 54
+    assert float(aggregate["gravity", "free"]["linmom_drift_geom_mean"]) == gravity_free["geom_mean"]
+    assert next(r["linmom_drift"] for r in per_fit
+                if (r["system"], r["arm_key"], r["seed"]) == ("gravity", "free", "42")) == ""
+    (runs / "primary/charged/kc/43/audit.json").unlink()
+    with pytest.raises(ValueError, match="Missing Option 1 audits"):
+        audit_kc.run_aggregate(runs, figures, logs, result_file)
+
+
+def test_billing_summary_reconciles_by_app_and_resource():
+    path = ROOT / "claims/nbody_conservation/logs/billing_summary.json"
+    if not path.is_file():
+        pytest.skip("The full Modal sweep billing artifact is absent")
+    summary = json.loads(path.read_text(encoding="utf-8"))
+    per_app, per_resource = defaultdict(Decimal), defaultdict(Decimal)
+    for row in summary["rows"]:
+        per_app[row["app_id"]] += Decimal(row["usd"])
+        per_resource[row["resource"]] += Decimal(row["usd"])
+    assert dict(per_app) == {k: Decimal(v) for k, v in summary["app_totals_usd"].items()}
+    assert dict(per_resource) == {k: Decimal(v) for k, v in summary["resource_totals_usd"].items()}
+    assert Decimal(0) < sum(per_app.values()) == sum(per_resource.values()) == Decimal(summary["total_usd"]) <= 8
+    assert Decimal(summary["l4_billed_hours"]) == per_resource["L4"] / Decimal(summary["l4_rate_usd_per_hour"])

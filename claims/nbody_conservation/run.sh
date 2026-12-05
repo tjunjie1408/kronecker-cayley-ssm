@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
-cd -- "$(dirname -- "$(dirname -- "$PWD")")"
+PYTHON_BIN="${PYTHON:-python3}"
+if [[ "$PYTHON_BIN" == */* && "$PYTHON_BIN" != /* ]]; then
+    PYTHON_BIN="$PWD/$PYTHON_BIN"
+fi
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+repo_root="$(dirname -- "$(dirname -- "$script_dir")")"
+cd -- "$repo_root"
 
 upstream="$PWD/data/upstream/kronecker-cayley"
 if [[ ! -f "$upstream/kc/cayley.py" ]]; then
@@ -14,7 +19,6 @@ export PYTHONDONTWRITEBYTECODE=1
 export MPLBACKEND=Agg
 export PYTHONPATH="$upstream${PYTHONPATH:+:$PYTHONPATH}"
 
-PYTHON_BIN="${PYTHON:-python3}"
 if ! command -v "$PYTHON_BIN" >/dev/null 2>&1; then
     PYTHON_BIN="python"
 fi

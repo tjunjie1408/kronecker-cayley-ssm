@@ -318,6 +318,11 @@ def run_self_check() -> dict[str, Any]:
     }
 
 
+def com_distance(left: torch.Tensor, right: torch.Tensor) -> float | None:
+    """Mean per-trajectory distance between particle-averaged positions."""
+    return _safe_float((left.mean(dim=1) - right.mean(dim=1)).norm(dim=-1).mean().item())
+
+
 def run_fit(
     *,
     output_dir: Path,
@@ -333,10 +338,12 @@ def run_fit(
     rollout_steps: int = 1000,
     protocol2_batch: int = 256,
     commit_checkpoint: Callable[[], None] | None = None,
+    evaluation_checkpoint: Path | None = None,
 ) -> dict[str, Any]:
     """Execute one controlled (system, arm, decoder, seed) run and write atomic audit.json."""
     ensure_upstream_on_path()
     from kc.kc_fast import FastKCCore
+    from kc.levels import LevelC_UnitCircleZeroMode
     from training.nbody_train import SYS, Model as UpstreamModel, load as load_nbody_split, phys as compute_phys
 
     if system not in SYS:
@@ -369,21 +376,29 @@ def run_fit(
     model = UpstreamModel(arm, N, dim, m, decoder).to(device)
     opt = torch.optim.Adam(model.parameters(), lr=1e-3)
 
+    output_dir.mkdir(parents=True, exist_ok=True)
     checkpoint = output_dir / "last.ckpt"
     fit_config = (UPSTREAM_SHA, str(data_root), system, arm, decoder, seed, epochs, batch_size, supervise_vel)
     first_epoch = 0
     prior_train_s = 0.0
     final_train_loss = None
-    if commit_checkpoint is not None and checkpoint.is_file():
-        state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+    resume_checkpoint = evaluation_checkpoint
+    if resume_checkpoint is None and commit_checkpoint is not None and checkpoint.is_file():
+        resume_checkpoint = checkpoint
+    if resume_checkpoint is not None:
+        state = torch.load(resume_checkpoint, map_location="cpu", weights_only=True)
         if state["fit_config"] != fit_config:
-            raise ValueError(f"Checkpoint configuration mismatch: {checkpoint}")
+            raise ValueError(f"Checkpoint configuration mismatch: {resume_checkpoint}")
         model.load_state_dict(state["model"])
-        opt.load_state_dict(state["optimizer"])
-        torch.set_rng_state(state["cpu_rng"])
-        if device == "cuda":
-            torch.cuda.set_rng_state(state["cuda_rng"])
         first_epoch = state["epochs_done"]
+        if evaluation_checkpoint is not None:
+            if first_epoch != epochs:
+                raise ValueError(f"Evaluation requires a completed checkpoint: {evaluation_checkpoint}")
+        else:
+            opt.load_state_dict(state["optimizer"])
+            torch.set_rng_state(state["cpu_rng"])
+            if device == "cuda":
+                torch.cuda.set_rng_state(state["cuda_rng"])
         prior_train_s = state["train_s"]
         final_train_loss = state["final_train_loss"]
 
@@ -440,6 +455,9 @@ def run_fit(
         pred_p1_mom = pred_last[..., dim:].sum(dim=1)
         gt_p1_mom = gt_vel_T.sum(dim=1)
         p1_linmom_err = _safe_float((pred_p1_mom - gt_p1_mom).norm(dim=-1).mean().item())
+        com_err = com_distance(pred_last[..., :dim], gt_pos_T)
+        com_pred_disp = com_distance(pred_last[..., :dim], x_test0[..., :dim])
+        com_gt_disp = com_distance(gt_pos_T, x_test0[..., :dim])
 
         x_p2 = x_test0[: min(protocol2_batch, len(x_test0))]
         if rollout_fp == "upstream":
@@ -451,12 +469,27 @@ def run_fit(
         else:
             fp_arg = "float32"
 
-        if rollout_fp == "all_fp64" and not isinstance(model.core, FastKCCore):
-            z = model.encode(x_p2).to(torch.cdouble)
+        if rollout_fp == "all_fp64":
+            z = model.encode(x_p2)
+            assert z.dtype == torch.cdouble
             a = torch.zeros(x_p2.shape[0], 4, dtype=torch.float64, device=device)
+            level_c_multiplier = None
+            if isinstance(model.core, LevelC_UnitCircleZeroMode):
+                # Upstream allocates the full phase vector with the default float32 dtype.
+                theta = model.core.theta_free.unsqueeze(0) + model.core.act_net(a) * 0.1
+                theta = F.pad(theta.reshape(z.shape[0], N, m - 1), (1, 0)).reshape(z.shape)
+                assert theta.dtype == torch.float64
+                level_c_multiplier = torch.exp(1j * theta)
             lats = [z]
             for _ in range(rollout_steps):
-                z = model.core(z, a)
+                if isinstance(model.core, FastKCCore):
+                    laplacian = model.core.build_L(z, a)
+                    assert laplacian.dtype == torch.float64
+                    z = model.core.cayley(z, laplacian, fp=fp_arg)
+                elif level_c_multiplier is not None:
+                    z = z * level_c_multiplier
+                else:
+                    z = model.core(z, a)
                 lats.append(z)
         else:
             _, lats = model.rollout(x_p2, rollout_steps, fp=fp_arg)
@@ -479,6 +512,7 @@ def run_fit(
         )
         energy_drift = _safe_float((E - E0).abs().mean().item())
         zero_mode_drift = _safe_float((QT - Q0).norm(dim=-1).mean().item())
+        rollout_com_drift = com_distance(dh[..., :dim], d0[..., :dim])
 
         dec_pos_norm_0 = _safe_float(d0[..., :dim].norm(dim=-1).mean().item())
         dec_pos_norm_T = _safe_float(dh[..., :dim].norm(dim=-1).mean().item())
@@ -498,6 +532,10 @@ def run_fit(
             ("angmom_drift", angmom_drift),
             ("energy_drift", energy_drift),
             ("zero_mode_drift", zero_mode_drift),
+            ("com_err_vs_gt", com_err),
+            ("com_pred_disp", com_pred_disp),
+            ("com_gt_disp", com_gt_disp),
+            ("com_drift", rollout_com_drift),
         )
         if v is None
     ]
@@ -531,6 +569,7 @@ def run_fit(
         "timing": {
             "train_elapsed_s": train_elapsed_s,
             "eval_elapsed_s": eval_elapsed_s,
+            "evaluation_only": evaluation_checkpoint is not None,
             "total_elapsed_s": train_elapsed_s + eval_elapsed_s,
         },
         "resources": {
@@ -541,6 +580,9 @@ def run_fit(
             "pos_mse": p1_pos_mse,
             "vel_mse": p1_vel_mse,
             "linmom_err_vs_gt": p1_linmom_err,
+            "com_err_vs_gt": com_err,
+            "com_pred_disp": com_pred_disp,
+            "com_gt_disp": com_gt_disp,
             "final_train_loss": _safe_float(final_train_loss) if final_train_loss is not None else None,
         },
         "protocol2": {
@@ -548,6 +590,12 @@ def run_fit(
             "angmom_drift": angmom_drift,
             "energy_drift": energy_drift,
             "zero_mode_drift": zero_mode_drift,
+            "com_drift": rollout_com_drift,
+            "latent_dtype": str(lats[-1].dtype),
+            "laplacian_dtype": str(x_p2.dtype) if isinstance(model.core, FastKCCore) else None,
+            "level_c_phase_dtype": (
+                "torch.float64" if rollout_fp == "all_fp64" else "torch.float32"
+            ) if isinstance(model.core, LevelC_UnitCircleZeroMode) else None,
             "decoded_pos_norm_start": dec_pos_norm_0,
             "decoded_pos_norm_end": dec_pos_norm_T,
             "decoded_vel_norm_start": dec_vel_norm_0,
@@ -559,98 +607,154 @@ def run_fit(
     return payload
 
 
-def run_aggregate(runs_dir: Path, figures_dir: Path, logs_dir: Path) -> dict[str, Any]:
-    """Aggregate completed audit.json records into summary tables and CSV exports."""
-    records: list[dict[str, Any]] = []
-    for p in sorted(runs_dir.rglob("audit.json")):
-        data = json.loads(p.read_text(encoding="utf-8"))
-        if data.get("schema") == SCHEMA_VERSION:
-            records.append(data)
+VARIANTS = {
+    (100, False, "upstream"): "primary",
+    (100, True, "upstream"): "supervise_vel",
+    (32, False, "upstream"): "batch_32",
+    (100, False, "all_fp32"): "all_fp32",
+    (100, False, "all_fp64"): "all_fp64",
+}
+P1_METRICS = ("pos_mse", "vel_mse", "linmom_err_vs_gt", "com_err_vs_gt", "com_pred_disp", "com_gt_disp")
+P2_METRICS = ("linmom_drift", "angmom_drift", "energy_drift", "zero_mode_drift", "com_drift")
+QUANTITIES = {
+    "linmom": ("linmom_drift", "linear momentum"),
+    "angmom": ("angmom_drift", "angular momentum"),
+    "energy": ("energy_drift", "kinetic energy"),
+}
 
-    primary = [
-        r
-        for r in records
-        if r["config"].get("epochs") == 200
-        and r["config"].get("batch_size") == 100
-        and not r["config"].get("supervise_vel")
-        and r["config"].get("rollout_fp") == "upstream"
-    ]
 
-    summary_rows: list[dict[str, Any]] = []
-    per_fit_rows: list[dict[str, Any]] = []
-    for r in primary:
-        per_fit_rows.append(
-            {
-                "system": r["system"],
-                "arm_key": r["arm_key"],
-                "arm": r["arm"],
-                "decoder": r["decoder"],
-                "seed": r["seed"],
-                "p1_pos_mse": r["protocol1"]["pos_mse"],
-                "p1_vel_mse": r["protocol1"]["vel_mse"],
-                "linmom_drift": r["protocol2"]["linmom_drift"],
-                "angmom_drift": r["protocol2"]["angmom_drift"],
-                "energy_drift": r["protocol2"]["energy_drift"],
-                "zero_mode_drift": r["protocol2"]["zero_mode_drift"],
-                "total_elapsed_s": r["timing"]["total_elapsed_s"],
-                "peak_cuda_mib": r["resources"]["peak_cuda_mib"],
-            }
-        )
+def _fit_row(audit: dict[str, Any], variant: str) -> dict[str, Any]:
+    return {
+        "variant": variant,
+        **{key: audit[key] for key in ("system", "arm_key", "arm", "decoder", "seed")},
+        **{f"p1_{key}": audit["protocol1"].get(key) for key in P1_METRICS},
+        **{key: audit["protocol2"].get(key) for key in P2_METRICS},
+        "p2_latent_dtype": audit["protocol2"].get("latent_dtype"),
+        "p2_laplacian_dtype": audit["protocol2"].get("laplacian_dtype"),
+        "p2_level_c_phase_dtype": audit["protocol2"].get("level_c_phase_dtype"),
+        **{key: audit["timing"][key] for key in ("train_elapsed_s", "eval_elapsed_s")},
+        "evaluation_only": audit["timing"].get("evaluation_only", False),
+        "total_elapsed_s": audit["timing"]["total_elapsed_s"],
+        "peak_cuda_mib": audit["resources"]["peak_cuda_mib"],
+    }
 
-    by_cell: dict[tuple[str, str], list[dict[str, Any]]] = {}
-    for r in primary:
-        by_cell.setdefault((r["system"], r["arm_key"]), []).append(r)
 
+def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
+    if rows:
+        with path.open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+
+
+def run_aggregate(
+    runs_dir: Path, figures_dir: Path, logs_dir: Path, results_path: Path | None = None,
+    verdict: str = "inconclusive",
+) -> dict[str, Any]:
+    """Join real audits and Table 20/23 targets by variant, system, arm and seed."""
+    fits: dict[tuple[str, str, str, int], dict[str, Any]] = {}
+    expected = {
+        (variant, system, arm, seed)
+        for variant in VARIANTS.values() for system in SYSTEMS for arm in ARM_SPECS for seed in SEEDS
+        if variant == "primary" or (system, seed) == ("charged", 42)
+    }
+    for path in sorted(runs_dir.rglob("audit.json")):
+        audit = json.loads(path.read_text(encoding="utf-8"))
+        if audit.get("schema") != SCHEMA_VERSION:
+            if results_path is not None:
+                raise ValueError(f"Unexpected audit schema: {path}")
+            continue
+        config = audit["config"]
+        variant = VARIANTS.get((config["batch_size"], config["supervise_vel"], config["rollout_fp"]))
+        key = (variant, audit["system"], audit["arm_key"], audit["seed"])
+        if key not in expected or config["epochs"] != 200:
+            if results_path is not None:
+                raise ValueError(f"Unexpected Option 1 audit: {path}")
+            continue
+        if key in fits or audit["arm_key"] != canonical_arm_key(audit["arm"], audit["decoder"]):
+            raise ValueError(f"Invalid or duplicate audit identity: {path}")
+        row = _fit_row(audit, variant)
+        if results_path is not None:
+            if (
+                audit["upstream_sha"] != UPSTREAM_SHA
+                or (config["rollout_steps"], config["protocol2_batch"]) != (1000, 256)
+                or any(metric not in audit["protocol1"] for metric in P1_METRICS)
+                or any(metric not in audit["protocol2"] for metric in P2_METRICS)
+            ):
+                raise ValueError(f"Audit is missing the full Option 1 evaluation: {path}")
+            if variant in ("all_fp32", "all_fp64") and not row["evaluation_only"]:
+                raise ValueError(f"Precision control must be evaluation-only: {path}")
+            if variant == "all_fp64" and row["arm_key"] == "level_c" and row["p2_level_c_phase_dtype"] != "torch.float64":
+                raise ValueError(f"Level C precision control requires an FP64 phase vector: {path}")
+        fits[key] = row
+
+    if results_path is not None and fits.keys() != expected:
+        raise ValueError(f"Missing Option 1 audits: {sorted(expected - fits.keys())}")
+    primary = [row for key, row in sorted(fits.items()) if key[0] == "primary"]
+    controls = [row for row in fits.values() if (row["system"], row["seed"]) == ("charged", 42)]
+    controls.sort(key=lambda row: (row["variant"], row["arm_key"]))
+    per_fit_rows = []
+    for row in primary:
+        system, arm, seed = (row[key] for key in ("system", "arm_key", "seed"))
+        targets = {
+            f"paper_{metric}": TABLE23_PAPER[metric].get(system, {}).get(arm, [None] * len(SEEDS))[SEEDS.index(seed)]
+            for metric in QUANTITIES
+        }
+        per_fit_rows.append({**row, **targets})
+
+    summary_rows = []
+    quantities = []
     for system in SYSTEMS:
-        for arm_key in ARM_SPECS:
-            cell = sorted(by_cell.get((system, arm_key), []), key=lambda x: x["seed"])
+        for arm in ARM_SPECS:
+            cell = [fits[("primary", system, arm, seed)] for seed in SEEDS if ("primary", system, arm, seed) in fits]
             if not cell:
                 continue
-            lm_g, lm_fin, n_tot = finite_geometric_mean([c["protocol2"]["linmom_drift"] for c in cell])
-            am_g, am_fin, _ = finite_geometric_mean([c["protocol2"]["angmom_drift"] for c in cell])
-            en_g, en_fin, _ = finite_geometric_mean([c["protocol2"]["energy_drift"] for c in cell])
-            p1_pos_g, _, _ = finite_geometric_mean([c["protocol1"]["pos_mse"] for c in cell])
-            p1_vel_g, _, _ = finite_geometric_mean([c["protocol1"]["vel_mse"] for c in cell])
-            summary_rows.append(
-                {
-                    "system": system,
-                    "arm_key": arm_key,
-                    "n_seeds": n_tot,
-                    "linmom_geom_mean": lm_g,
-                    "linmom_finite_seeds": lm_fin,
-                    "paper_linmom": TABLE20_PAPER["linmom"][system][arm_key],
-                    "angmom_geom_mean": am_g,
-                    "angmom_finite_seeds": am_fin,
-                    "paper_angmom": TABLE20_PAPER["angmom"][system][arm_key],
-                    "energy_geom_mean": en_g,
-                    "energy_finite_seeds": en_fin,
-                    "paper_energy": TABLE20_PAPER["energy"].get(system, {}).get(arm_key),
-                    "p1_pos_mse_geom_mean": p1_pos_g,
-                    "p1_vel_mse_geom_mean": p1_vel_g,
-                }
-            )
+            summary = {"system": system, "arm_key": arm, "n_seeds": len(cell)}
+            for key in (*(f"p1_{name}" for name in P1_METRICS), *P2_METRICS):
+                mean, finite, _ = finite_geometric_mean([row[key] for row in cell])
+                summary[f"{key}_geom_mean"] = mean
+                summary[f"{key}_finite_seeds"] = finite
+            for metric, (key, unit) in QUANTITIES.items():
+                target = TABLE20_PAPER[metric].get(system, {}).get(arm)
+                summary[f"paper_{metric}"] = target
+                if target is None:
+                    continue
+                values = [row[key] for row in cell]
+                paper_seeds = TABLE23_PAPER[metric][system][arm]
+                quantities.append({
+                    "key": f"{system}_{arm}_{key}", "paper_value": target,
+                    # The stock validator only accepts an entirely numeric measured array.
+                    "measured": values if all(value is not None for value in values) else None,
+                    "per_seed": [
+                        {"seed": row["seed"], "measured": row[key], "paper": paper_seeds[SEEDS.index(row["seed"])]}
+                        for row in cell
+                    ],
+                    "unit": unit, "direction": "lower_is_better", "tolerance": {"rel": 0.5},
+                    "geom_mean": summary[f"{key}_geom_mean"],
+                    "finite_seeds": summary[f"{key}_finite_seeds"],
+                })
+            summary_rows.append(summary)
 
     figures_dir.mkdir(parents=True, exist_ok=True)
-    logs_dir.mkdir(parents=True, exist_ok=True)
-    if per_fit_rows:
-        with (figures_dir / "kc_nbody_per_fit.csv").open("w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=list(per_fit_rows[0].keys()), lineterminator="\n")
-            w.writeheader()
-            w.writerows(per_fit_rows)
-    if summary_rows:
-        with (figures_dir / "kc_nbody_summary.csv").open("w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=list(summary_rows[0].keys()), lineterminator="\n")
-            w.writeheader()
-            w.writerows(summary_rows)
-
-    out = {
-        "schema": "kc_nbody_aggregate/v1",
-        "primary_fit_count": len(primary),
-        "total_audit_records": len(records),
-        "summary": summary_rows,
+    _write_csv(figures_dir / "kc_nbody_per_fit.csv", per_fit_rows)
+    _write_csv(figures_dir / "kc_nbody_summary.csv", summary_rows)
+    _write_csv(figures_dir / "kc_nbody_controls.csv", controls)
+    summary = {
+        "schema": "kc_nbody_aggregate/v1", "primary_fit_count": len(primary),
+        "total_audit_records": len(fits), "summary": summary_rows, "controls": controls,
     }
-    write_json_atomic(logs_dir / "summary.json", out)
-    return out
+    write_json_atomic(logs_dir / "summary.json", summary)
+    if results_path is not None:
+        write_json_atomic(results_path, {
+            "schema": "neurips26-repro/results/v1", "claim_id": CLAIM_ID, "upstream_revision": UPSTREAM_SHA,
+            "verdict": verdict, "scale": "full", "seeds": list(SEEDS), "n_fits": len(primary),
+            "quantities": quantities,
+            "figure": {
+                "anchor": "Tables 20 and 23", "plot": "figures/kc_nbody_pareto.png",
+                "data": "figures/kc_nbody_per_fit.csv",
+            },
+        })
+    return summary
 
 
 def main() -> int:
@@ -659,6 +763,8 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/nbody"))
     parser.add_argument("--figures-dir", type=Path, default=Path("figures"))
     parser.add_argument("--logs-dir", type=Path, default=Path("claims/nbody_conservation/logs"))
+    parser.add_argument("--results", type=Path)
+    parser.add_argument("--verdict", choices=("verified", "inconclusive", "falsified"), default="inconclusive")
     parser.add_argument("--data-root", type=Path, default=Path("data/raw/nbody"))
     parser.add_argument("--system", choices=SYSTEMS, default="charged")
     parser.add_argument("--arm", choices=("kc", "free", "level_b", "level_c", "lru"), default="kc")
@@ -691,7 +797,7 @@ def main() -> int:
         )
         print(json.dumps(res, allow_nan=False))
         return 0
-    res = run_aggregate(args.output_dir, args.figures_dir, args.logs_dir)
+    res = run_aggregate(args.output_dir, args.figures_dir, args.logs_dir, args.results, args.verdict)
     print(json.dumps(res, indent=2))
     return 0
 

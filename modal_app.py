@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import shutil
+import signal
 import subprocess
 import time
 from contextlib import redirect_stderr, redirect_stdout
@@ -23,6 +26,12 @@ DATA_TIMEOUT_S = 1900
 PILOT_TIMEOUT_S = 4000
 SWEEP_TIMEOUT_S = 12 * 3600
 IDLE_WINDOW_S = 5
+SWEEP_SLOTS = 6
+# At verified list prices, six workers for this entire window cost under $6.75
+# even counting both requested vCPUs as physical cores and charging all memory.
+SWEEP_BUDGET_WINDOW_S = 4500
+SWEEP_RUN_ID = "kc-sweep-t20-v1"
+DATASET_SHA256 = "5954ae7d10391390c15bdf9716280ce6cdc80670ede31265ed05f122350e146f"
 
 app = modal.App("neurips26-kc-ssm")
 volume = modal.Volume.from_name("neurips26-kc-ssm-logs", create_if_missing=True)
@@ -99,6 +108,7 @@ def generate_nbody_datasets(split_scale: str = "full", force: bool = False) -> d
     cpu=(CPU, CPU),
     memory=(MEMORY_MIB, MEMORY_MIB),
     timeout=FIT_TIMEOUT_S,
+    max_containers=SWEEP_SLOTS,
     scaledown_window=IDLE_WINDOW_S,
     volumes={str(VOL_MOUNT): volume},
 )
@@ -114,23 +124,55 @@ def run_fit_gpu(
     batch_size: int = 100,
     supervise_vel: bool = False,
     rollout_fp: str = "upstream",
+    checkpoint_run: str | None = None,
+    deadline: float | None = None,
 ) -> dict[str, Any]:
     """Run one (system, arm, decoder, seed) fit with idempotent resume on Modal Volume."""
-    import torch
-
-    from claims.nbody_conservation.src.audit_kc import run_fit
-
     data_dir = VOL_MOUNT / "data" / f"nbody_{split_scale}"
     out_dir = VOL_MOUNT / "runs" / run_id / system / arm_key / f"seed{seed}"
     audit_path = out_dir / "audit.json"
-
+    volume.reload()
     existing = _valid_audit(audit_path)
     if existing is not None:
+        expected = (epochs, batch_size, supervise_vel, rollout_fp)
+        config = existing["config"]
+        identity = (system, arm_key, arm, decoder, seed)
+        if (
+            expected != tuple(config[k] for k in ("epochs", "batch_size", "supervise_vel", "rollout_fp"))
+            or identity != tuple(existing[k] for k in ("system", "arm_key", "arm", "decoder", "seed"))
+        ):
+            raise ValueError(f"Existing audit has a different fit configuration: {audit_path}")
+        if deadline is not None and "com_drift" not in existing["protocol2"]:
+            raise ValueError(f"Existing audit lacks CoM diagnostics: {audit_path}")
         return existing
 
     out_dir.mkdir(parents=True, exist_ok=True)
     log_path = out_dir / "fit.log"
+    checkpoint = None
+    if deadline is not None:
+        remaining = deadline - time.time()
+        if remaining <= 0:
+            raise RuntimeError("Option 1 budget window has closed")
+
+        def budget_timeout(_signum: int, _frame: Any) -> None:
+            raise RuntimeError("Option 1 budget window has closed")
+
+        signal.signal(signal.SIGALRM, budget_timeout)
+        signal.setitimer(signal.ITIMER_REAL, remaining)
     try:
+        import torch
+
+        from claims.nbody_conservation.src.audit_kc import run_fit
+
+        if checkpoint_run is not None:
+            checkpoint = VOL_MOUNT / "runs" / checkpoint_run / system / arm_key / f"seed{seed}" / "last.ckpt"
+            if run_id == SWEEP_RUN_ID:
+                destination = out_dir / "last.ckpt"
+                pending = destination.with_suffix(".tmp")
+                shutil.copyfile(checkpoint, pending)
+                pending.replace(destination)
+                checkpoint = destination
+                volume.commit()
         with log_path.open("a", encoding="utf-8", buffering=1) as log, redirect_stdout(log), redirect_stderr(log):
             if not torch.cuda.is_available():
                 raise RuntimeError("PyTorch could not access CUDA in the L4 worker")
@@ -147,6 +189,7 @@ def run_fit_gpu(
                 supervise_vel=supervise_vel,
                 rollout_fp=rollout_fp,
                 commit_checkpoint=volume.commit,
+                evaluation_checkpoint=checkpoint,
             )
             print(json.dumps(result, indent=2))
     except Exception:
@@ -156,6 +199,8 @@ def run_fit_gpu(
             traceback.print_exc(file=log)
         raise
     finally:
+        if deadline is not None:
+            signal.setitimer(signal.ITIMER_REAL, 0)
         volume.commit()
 
     result = _valid_audit(audit_path)
@@ -253,52 +298,190 @@ def orchestrate_pilot(run_id: str = "kc-pilot-v1", system: str = "charged", seed
     return summary
 
 
+def _control_jobs(run_id: str, arm_key: str, arm: str, decoder: str):
+    """Charged seed-42 interventions and evaluation-only precision variants."""
+    for suffix, batch, velocity, precision, checkpoint in (
+        ("bs32", 32, False, "upstream", None),
+        ("vel", 100, True, "upstream", None),
+        ("fp32", 100, False, "all_fp32", "kc-pilot-v1"),
+        ("fp64", 100, False, "all_fp64", "kc-pilot-v1"),
+    ):
+        yield (f"{run_id}-{suffix}", "charged", arm_key, arm, decoder, 42, "full", 200,
+               batch, velocity, precision, checkpoint)
+
+
+def _sweep_jobs(run_id: str, controls: bool):
+    jobs = []
+    priority = {"kc": 304, "kc_fd": 300, "level_c": 129, "free": 94, "lru": 89, "level_b": 83}
+    for key, arm, decoder in PRIMARY_ARMS:
+        estimate = priority[key]
+        for system in ("charged", "gravity", "spring"):
+            for seed in (42, 43, 44):
+                checkpoint = "kc-pilot-v1" if (system, seed) == ("charged", 42) else None
+                job = (run_id, system, key, arm, decoder, seed, "full", 200, 100, False, "upstream", checkpoint)
+                jobs.append((10 if checkpoint else estimate * (1.4 if system == "gravity" else 1), job))
+        if controls:
+            for job, multiplier in zip(_control_jobs(run_id, key, arm, decoder), (94 / 30, 1, 0.04, 0.04)):
+                jobs.append((estimate * multiplier, job))
+    return [job for _, job in sorted(jobs, key=lambda pair: pair[0], reverse=True)]
+
+
+def _persist_receipt(target: Path, payload: dict[str, Any]) -> None:
+    pending = target.with_suffix(".tmp")
+    pending.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    pending.replace(target)
+    volume.commit()
+
+
 @app.function(
-    image=image,
-    cpu=CPU,
-    memory=4096,
+    cpu=(0.5, 0.5),
+    memory=(512, 512),
     timeout=SWEEP_TIMEOUT_S,
+    scaledown_window=IDLE_WINDOW_S,
     volumes={str(VOL_MOUNT): volume},
 )
-def orchestrate_sweep(
-    run_id: str = "kc-sweep-t20-v1",
-    batch_size: int = 100,
-    supervise_vel: bool = False,
-    rollout_fp: str = "upstream",
-) -> dict[str, Any]:
-    """Run the 54-fit Table 20/23 N-body conservation matrix detached on Modal."""
-    t0 = time.perf_counter()
-    generate_nbody_datasets.remote(split_scale="full")
-    jobs = [
-        run_fit_gpu.spawn(
-            run_id,
-            system,
-            arm_key,
-            arm,
-            decoder,
-            seed,
-            "full",
-            200,
-            batch_size,
-            supervise_vel,
-            rollout_fp,
-        )
-        for system in ("charged", "gravity", "spring")
-        for arm_key, arm, decoder in PRIMARY_ARMS
-        for seed in (42, 43, 44)
-    ]
-    results = [j.get() for j in jobs]
-    elapsed = time.perf_counter() - t0
-    marker = VOL_MOUNT / "runs" / run_id / "sweep-complete.json"
-    marker.parent.mkdir(parents=True, exist_ok=True)
-    summary = {
-        "run_id": run_id,
-        "fits": len(results),
-        "wall_elapsed_s": elapsed,
-        "batch_size": batch_size,
-        "supervise_vel": supervise_vel,
-        "rollout_fp": rollout_fp,
+def orchestrate_sweep(run_id: str = SWEEP_RUN_ID, controls: bool = True, resume_canceled: bool = False) -> dict[str, Any]:
+    """Run the Table 20/23 matrix and its controls under one shared budget window."""
+    if run_id != SWEEP_RUN_ID:
+        raise ValueError(f"Option 1 uses the fixed run ID {SWEEP_RUN_ID}")
+    volume.reload()
+    manifest = VOL_MOUNT / "data/nbody_full/manifest.json"
+    if hashlib.sha256(manifest.read_bytes()).hexdigest() != DATASET_SHA256:
+        raise ValueError("Existing N-body dataset manifest does not match Option 1")
+
+    specs = _sweep_jobs(run_id, controls)
+    run_dir = VOL_MOUNT / "runs" / run_id
+    run_dir.mkdir(parents=True, exist_ok=True)
+    path = run_dir / "sweep-calls.json"
+    marker = run_dir / "sweep-complete.json"
+    if path.is_file():
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+        if receipt["specs"] != [list(spec) for spec in specs]:
+            raise ValueError("The persisted sweep matrix differs from the requested matrix")
+        if marker.is_file():
+            return json.loads(marker.read_text(encoding="utf-8"))
+    else:
+        started = time.time()
+        receipt = {
+            "run_id": run_id, "dataset_sha256": DATASET_SHA256, "specs": specs, "calls": {},
+            "started": started, "deadline": started + SWEEP_BUDGET_WINDOW_S,
+        }
+    calls = receipt["calls"]
+    deadline = receipt["deadline"]
+    if resume_canceled:
+        attempts = receipt.setdefault("previous_attempts", {})
+        for index, call in list(calls.items()):
+            if call["state"] == "canceled":
+                attempts.setdefault(index, []).append(calls.pop(index))
+
+    def save() -> None:
+        _persist_receipt(path, receipt)
+
+    active = {
+        index: modal.FunctionCall.from_id(call["id"])
+        for index, call in calls.items() if call["state"] == "running"
     }
-    marker.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    volume.commit()
-    return summary
+    save()
+    try:
+        while len(calls) < len(specs) or active:
+            if time.time() >= deadline - 15:
+                raise TimeoutError("Budget window reached; canceling remaining GPU work")
+            for index, spec in enumerate(specs):
+                key = str(index)
+                if len(active) >= SWEEP_SLOTS:
+                    break
+                if key not in calls:
+                    started = time.time()
+                    job = run_fit_gpu.spawn(*spec, deadline=deadline)
+                    active[key] = job
+                    calls[key] = {"id": job.object_id, "state": "running", "started": started}
+                    save()
+            for index, job in list(active.items()):
+                call = calls[index]
+                try:
+                    result = job.get(timeout=0)
+                except TimeoutError:
+                    if time.time() - call["started"] < FIT_TIMEOUT_S:
+                        continue
+                    raise TimeoutError(f"Fit exceeded its deadline: {job.object_id}") from None
+                call.update(state="completed", ended=time.time(), timing=result["timing"])
+                del active[index]
+                save()
+            if active:
+                time.sleep(2)
+        if any(call["state"] != "completed" for call in calls.values()):
+            raise RuntimeError("Sweep contains canceled or failed fits")
+        summary = {
+            "run_id": run_id, "primary_fits": 54, "control_fits": 12 if controls else 0,
+            "precision_evaluations": 12 if controls else 0,
+            "wall_elapsed_s": time.time() - receipt["started"],
+        }
+        _persist_receipt(marker, summary)
+        return summary
+    finally:
+        for index, job in active.items():
+            try:
+                job.cancel(terminate_containers=True)
+            except Exception as exc:
+                calls[index].update(state="cancel_failed", error=repr(exc), ended=time.time())
+            else:
+                calls[index].update(state="canceled", ended=time.time())
+            save()
+        volume.commit()
+
+
+@app.local_entrypoint()
+def option_one() -> None:
+    """Launch the detached primary sweep plus all three control groups."""
+    print(json.dumps(orchestrate_sweep.remote(controls=True), indent=2))
+
+
+@app.function(
+    cpu=(0.5, 0.5),
+    memory=(512, 512),
+    timeout=SWEEP_TIMEOUT_S,
+    scaledown_window=IDLE_WINDOW_S,
+    volumes={str(VOL_MOUNT): volume},
+)
+def correct_level_c_precision() -> dict[str, Any]:
+    """Repeat only Level C FP64 evaluation after the initial sweep has completed."""
+    volume.reload()
+    sweep = VOL_MOUNT / "runs" / SWEEP_RUN_ID
+    if not (sweep / "sweep-complete.json").is_file():
+        raise RuntimeError("Wait for the main sweep to release its GPU slots")
+    manifest = VOL_MOUNT / "data/nbody_full/manifest.json"
+    if hashlib.sha256(manifest.read_bytes()).hexdigest() != DATASET_SHA256:
+        raise ValueError("Existing N-body dataset manifest does not match Option 1")
+    original = json.loads((sweep / "sweep-calls.json").read_text(encoding="utf-8"))
+    deadline = original["deadline"]
+    path = sweep / "level-c-fp64-call.json"
+    if path.is_file():
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+        if receipt["state"] != "running":
+            return receipt
+        job = modal.FunctionCall.from_id(receipt["id"])
+    else:
+        if time.time() >= deadline - 30:
+            raise TimeoutError("Original Option 1 budget window is closing")
+        job = run_fit_gpu.spawn(
+            f"{SWEEP_RUN_ID}-fp64-level-c", "charged", "level_c", "level_c", "tied", 42,
+            rollout_fp="all_fp64", checkpoint_run=SWEEP_RUN_ID, deadline=deadline,
+        )
+        receipt = {"id": job.object_id, "started": time.time(), "state": "running"}
+    try:
+        _persist_receipt(path, receipt)
+        result = job.get(timeout=min(FIT_TIMEOUT_S, max(0.0, deadline - time.time() - 15)))
+        if result["protocol2"]["level_c_phase_dtype"] != "torch.float64":
+            raise RuntimeError("Level C phase vector was evaluated at the wrong precision")
+        receipt.update(state="completed", timing=result["timing"])
+    finally:
+        if receipt["state"] == "running":
+            try:
+                job.cancel(terminate_containers=True)
+            except Exception as exc:
+                receipt.update(state="cancel_failed", error=repr(exc))
+            else:
+                receipt["state"] = "canceled"
+        receipt["ended"] = time.time()
+        _persist_receipt(path, receipt)
+    return receipt

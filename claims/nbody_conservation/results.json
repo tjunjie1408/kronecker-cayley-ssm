@@ -1,0 +1,1394 @@
+{
+  "schema": "neurips26-repro/results/v1",
+  "claim_id": "2611.02174/nbody_conservation",
+  "upstream_revision": "7591d56f386664f0c52a3775ff05a71bec3ddf83",
+  "verdict": "verified",
+  "scale": "full",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "n_fits": 54,
+  "quantities": [
+    {
+      "key": "charged_level_b_linmom_drift",
+      "paper_value": 3.29,
+      "measured": [
+        3.047386407852173,
+        3.2413172721862793,
+        3.339676856994629
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 3.047386407852173,
+          "paper": 3.32
+        },
+        {
+          "seed": 43,
+          "measured": 3.2413172721862793,
+          "paper": 3.13
+        },
+        {
+          "seed": 44,
+          "measured": 3.339676856994629,
+          "paper": 3.42
+        }
+      ],
+      "unit": "linear momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 3.207139412645471,
+      "finite_seeds": 3
+    },
+    {
+      "key": "charged_level_b_angmom_drift",
+      "paper_value": 10.4,
+      "measured": [
+        10.929080963134766,
+        7.577532768249512,
+        10.411205291748047
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 10.929080963134766,
+          "paper": 11.5
+        },
+        {
+          "seed": 43,
+          "measured": 7.577532768249512,
+          "paper": 8.84
+        },
+        {
+          "seed": 44,
+          "measured": 10.411205291748047,
+          "paper": 10.9
+        }
+      ],
+      "unit": "angular momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 9.517820108514663,
+      "finite_seeds": 3
+    },
+    {
+      "key": "charged_level_c_linmom_drift",
+      "paper_value": 2.66,
+      "measured": [
+        3.1638436317443848,
+        2.669750690460205,
+        2.6871047019958496
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 3.1638436317443848,
+          "paper": 3.13
+        },
+        {
+          "seed": 43,
+          "measured": 2.669750690460205,
+          "paper": 2.31
+        },
+        {
+          "seed": 44,
+          "measured": 2.6871047019958496,
+          "paper": 2.61
+        }
+      ],
+      "unit": "linear momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 2.83132746931517,
+      "finite_seeds": 3
+    },
+    {
+      "key": "charged_level_c_angmom_drift",
+      "paper_value": 9.1,
+      "measured": [
+        10.444453239440918,
+        8.146795272827148,
+        8.047087669372559
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 10.444453239440918,
+          "paper": 10.4
+        },
+        {
+          "seed": 43,
+          "measured": 8.146795272827148,
+          "paper": 9.28
+        },
+        {
+          "seed": 44,
+          "measured": 8.047087669372559,
+          "paper": 7.82
+        }
+      ],
+      "unit": "angular momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 8.813946603135513,
+      "finite_seeds": 3
+    },
+    {
+      "key": "charged_free_linmom_drift",
+      "paper_value": 19000.0,
+      "measured": [
+        3.6268787384033203,
+        4.164309024810791,
+        500740063232.0
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 3.6268787384033203,
+          "paper": 3.56
+        },
+        {
+          "seed": 43,
+          "measured": 4.164309024810791,
+          "paper": 4.0
+        },
+        {
+          "seed": 44,
+          "measured": 500740063232.0,
+          "paper": 510000000000.0
+        }
+      ],
+      "unit": "linear momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 19628.906599384856,
+      "finite_seeds": 3
+    },
+    {
+      "key": "charged_free_angmom_drift",
+      "paper_value": 20.0,
+      "measured": null,
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 16.885848999023438,
+          "paper": 16.7
+        },
+        {
+          "seed": 43,
+          "measured": 25.26711654663086,
+          "paper": 24.0
+        },
+        {
+          "seed": 44,
+          "measured": null,
+          "paper": null
+        }
+      ],
+      "unit": "angular momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 20.655670278331208,
+      "finite_seeds": 2
+    },
+    {
+      "key": "charged_lru_linmom_drift",
+      "paper_value": 6.41,
+      "measured": [
+        7.577019691467285,
+        6.1847381591796875,
+        5.572872161865234
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 7.577019691467285,
+          "paper": 7.61
+        },
+        {
+          "seed": 43,
+          "measured": 6.1847381591796875,
+          "paper": 6.24
+        },
+        {
+          "seed": 44,
+          "measured": 5.572872161865234,
+          "paper": 5.55
+        }
+      ],
+      "unit": "linear momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 6.391943656950972,
+      "finite_seeds": 3
+    },
+    {
+      "key": "charged_lru_angmom_drift",
+      "paper_value": 26.1,
+      "measured": [
+        24.342472076416016,
+        27.96337127685547,
+        25.67742156982422
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 24.342472076416016,
+          "paper": 24.7
+        },
+        {
+          "seed": 43,
+          "measured": 27.96337127685547,
+          "paper": 28.0
+        },
+        {
+          "seed": 44,
+          "measured": 25.67742156982422,
+          "paper": 25.7
+        }
+      ],
+      "unit": "angular momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 25.95186302286621,
+      "finite_seeds": 3
+    },
+    {
+      "key": "charged_kc_fd_linmom_drift",
+      "paper_value": 3.14,
+      "measured": [
+        2.263385057449341,
+        3.614501476287842,
+        4.705212593078613
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 2.263385057449341,
+          "paper": 2.27
+        },
+        {
+          "seed": 43,
+          "measured": 3.614501476287842,
+          "paper": 4.31
+        },
+        {
+          "seed": 44,
+          "measured": 4.705212593078613,
+          "paper": 3.15
+        }
+      ],
+      "unit": "linear momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 3.3764633021738293,
+      "finite_seeds": 3
+    },
+    {
+      "key": "charged_kc_fd_angmom_drift",
+      "paper_value": 13.7,
+      "measured": [
+        19.023405075073242,
+        12.951910018920898,
+        13.754999160766602
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 19.023405075073242,
+          "paper": 18.6
+        },
+        {
+          "seed": 43,
+          "measured": 12.951910018920898,
+          "paper": 14.0
+        },
+        {
+          "seed": 44,
+          "measured": 13.754999160766602,
+          "paper": 9.89
+        }
+      ],
+      "unit": "angular momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 15.020839794464768,
+      "finite_seeds": 3
+    },
+    {
+      "key": "charged_kc_linmom_drift",
+      "paper_value": 2.2e-06,
+      "measured": [
+        1.8267279529027292e-06,
+        2.142957328032935e-06,
+        2.4572636903030798e-06
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 1.8267279529027292e-06,
+          "paper": 1.9e-06
+        },
+        {
+          "seed": 43,
+          "measured": 2.142957328032935e-06,
+          "paper": 2.1e-06
+        },
+        {
+          "seed": 44,
+          "measured": 2.4572636903030798e-06,
+          "paper": 2.6e-06
+        }
+      ],
+      "unit": "linear momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 2.1267334098861035e-06,
+      "finite_seeds": 3
+    },
+    {
+      "key": "charged_kc_angmom_drift",
+      "paper_value": 1.22,
+      "measured": [
+        1.7434208393096924,
+        1.3713726997375488,
+        0.7648636698722839
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 1.7434208393096924,
+          "paper": 1.77
+        },
+        {
+          "seed": 43,
+          "measured": 1.3713726997375488,
+          "paper": 1.37
+        },
+        {
+          "seed": 44,
+          "measured": 0.7648636698722839,
+          "paper": 0.753
+        }
+      ],
+      "unit": "angular momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 1.2228708380968076,
+      "finite_seeds": 3
+    },
+    {
+      "key": "gravity_level_b_linmom_drift",
+      "paper_value": 4.06,
+      "measured": [
+        4.114347457885742,
+        4.264674663543701,
+        3.806906223297119
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 4.114347457885742,
+          "paper": 4.11
+        },
+        {
+          "seed": 43,
+          "measured": 4.264674663543701,
+          "paper": 4.26
+        },
+        {
+          "seed": 44,
+          "measured": 3.806906223297119,
+          "paper": 3.81
+        }
+      ],
+      "unit": "linear momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 4.057448504940932,
+      "finite_seeds": 3
+    },
+    {
+      "key": "gravity_level_b_angmom_drift",
+      "paper_value": 17.4,
+      "measured": [
+        14.75533676147461,
+        19.858383178710938,
+        17.99020767211914
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 14.75533676147461,
+          "paper": 14.8
+        },
+        {
+          "seed": 43,
+          "measured": 19.858383178710938,
+          "paper": 19.9
+        },
+        {
+          "seed": 44,
+          "measured": 17.99020767211914,
+          "paper": 18.0
+        }
+      ],
+      "unit": "angular momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 17.403759090392256,
+      "finite_seeds": 3
+    },
+    {
+      "key": "gravity_level_c_linmom_drift",
+      "paper_value": 3.92,
+      "measured": [
+        3.827155590057373,
+        4.4320807456970215,
+        3.540285110473633
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 3.827155590057373,
+          "paper": 3.83
+        },
+        {
+          "seed": 43,
+          "measured": 4.4320807456970215,
+          "paper": 4.43
+        },
+        {
+          "seed": 44,
+          "measured": 3.540285110473633,
+          "paper": 3.54
+        }
+      ],
+      "unit": "linear momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 3.915981880907521,
+      "finite_seeds": 3
+    },
+    {
+      "key": "gravity_level_c_angmom_drift",
+      "paper_value": 15.7,
+      "measured": [
+        18.254295349121094,
+        11.601207733154297,
+        18.433998107910156
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 18.254295349121094,
+          "paper": 18.3
+        },
+        {
+          "seed": 43,
+          "measured": 11.601207733154297,
+          "paper": 11.6
+        },
+        {
+          "seed": 44,
+          "measured": 18.433998107910156,
+          "paper": 18.4
+        }
+      ],
+      "unit": "angular momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 15.745722926343463,
+      "finite_seeds": 3
+    },
+    {
+      "key": "gravity_free_linmom_drift",
+      "paper_value": 4700.0,
+      "measured": null,
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": null,
+          "paper": null
+        },
+        {
+          "seed": 43,
+          "measured": 3.3037657737731934,
+          "paper": 3.3
+        },
+        {
+          "seed": 44,
+          "measured": 6691536.0,
+          "paper": 6700000.0
+        }
+      ],
+      "unit": "linear momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 4701.836621020682,
+      "finite_seeds": 2
+    },
+    {
+      "key": "gravity_free_angmom_drift",
+      "paper_value": 57000000.0,
+      "measured": null,
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": null,
+          "paper": null
+        },
+        {
+          "seed": 43,
+          "measured": 32.806888580322266,
+          "paper": 32.8
+        },
+        {
+          "seed": 44,
+          "measured": 97173953839104.0,
+          "paper": 97000000000000.0
+        }
+      ],
+      "unit": "angular momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 56462156.14470337,
+      "finite_seeds": 2
+    },
+    {
+      "key": "gravity_lru_linmom_drift",
+      "paper_value": 4.7,
+      "measured": [
+        4.154723167419434,
+        4.781595706939697,
+        5.21636438369751
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 4.154723167419434,
+          "paper": 4.15
+        },
+        {
+          "seed": 43,
+          "measured": 4.781595706939697,
+          "paper": 4.78
+        },
+        {
+          "seed": 44,
+          "measured": 5.21636438369751,
+          "paper": 5.22
+        }
+      ],
+      "unit": "linear momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 4.697076374311147,
+      "finite_seeds": 3
+    },
+    {
+      "key": "gravity_lru_angmom_drift",
+      "paper_value": 22.8,
+      "measured": [
+        15.649317741394043,
+        16.026674270629883,
+        47.06043243408203
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 15.649317741394043,
+          "paper": 15.6
+        },
+        {
+          "seed": 43,
+          "measured": 16.026674270629883,
+          "paper": 16.0
+        },
+        {
+          "seed": 44,
+          "measured": 47.06043243408203,
+          "paper": 47.1
+        }
+      ],
+      "unit": "angular momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 22.768350974927447,
+      "finite_seeds": 3
+    },
+    {
+      "key": "gravity_kc_fd_linmom_drift",
+      "paper_value": 7.28,
+      "measured": [
+        6.715620040893555,
+        9.609803199768066,
+        8.096761703491211
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 6.715620040893555,
+          "paper": 6.25
+        },
+        {
+          "seed": 43,
+          "measured": 9.609803199768066,
+          "paper": 7.74
+        },
+        {
+          "seed": 44,
+          "measured": 8.096761703491211,
+          "paper": 7.96
+        }
+      ],
+      "unit": "linear momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 8.054476572626383,
+      "finite_seeds": 3
+    },
+    {
+      "key": "gravity_kc_fd_angmom_drift",
+      "paper_value": 20.0,
+      "measured": [
+        17.30073356628418,
+        24.984329223632812,
+        21.929994583129883
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 17.30073356628418,
+          "paper": 16.3
+        },
+        {
+          "seed": 43,
+          "measured": 24.984329223632812,
+          "paper": 22.1
+        },
+        {
+          "seed": 44,
+          "measured": 21.929994583129883,
+          "paper": 22.3
+        }
+      ],
+      "unit": "angular momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 21.163634154143462,
+      "finite_seeds": 3
+    },
+    {
+      "key": "gravity_kc_linmom_drift",
+      "paper_value": 3.6e-06,
+      "measured": [
+        2.934335952886613e-06,
+        4.001454271929106e-06,
+        3.6971036934119184e-06
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 2.934335952886613e-06,
+          "paper": 3e-06
+        },
+        {
+          "seed": 43,
+          "measured": 4.001454271929106e-06,
+          "paper": 4.3e-06
+        },
+        {
+          "seed": 44,
+          "measured": 3.6971036934119184e-06,
+          "paper": 3.5e-06
+        }
+      ],
+      "unit": "linear momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 3.5144964435744614e-06,
+      "finite_seeds": 3
+    },
+    {
+      "key": "gravity_kc_angmom_drift",
+      "paper_value": 1.31,
+      "measured": [
+        3.5154001712799072,
+        0.7974494099617004,
+        0.8470687866210938
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 3.5154001712799072,
+          "paper": 3.53
+        },
+        {
+          "seed": 43,
+          "measured": 0.7974494099617004,
+          "paper": 0.757
+        },
+        {
+          "seed": 44,
+          "measured": 0.8470687866210938,
+          "paper": 0.846
+        }
+      ],
+      "unit": "angular momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 1.3341321905454409,
+      "finite_seeds": 3
+    },
+    {
+      "key": "spring_level_b_linmom_drift",
+      "paper_value": 1.25,
+      "measured": [
+        1.2116867303848267,
+        1.3786163330078125,
+        1.1593254804611206
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 1.2116867303848267,
+          "paper": 1.21
+        },
+        {
+          "seed": 43,
+          "measured": 1.3786163330078125,
+          "paper": 1.38
+        },
+        {
+          "seed": 44,
+          "measured": 1.1593254804611206,
+          "paper": 1.16
+        }
+      ],
+      "unit": "linear momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 1.2464639357761294,
+      "finite_seeds": 3
+    },
+    {
+      "key": "spring_level_b_angmom_drift",
+      "paper_value": 0.978,
+      "measured": [
+        0.8669065237045288,
+        1.2574248313903809,
+        0.8586890697479248
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 0.8669065237045288,
+          "paper": 0.867
+        },
+        {
+          "seed": 43,
+          "measured": 1.2574248313903809,
+          "paper": 1.26
+        },
+        {
+          "seed": 44,
+          "measured": 0.8586890697479248,
+          "paper": 0.859
+        }
+      ],
+      "unit": "angular momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 0.978205453015057,
+      "finite_seeds": 3
+    },
+    {
+      "key": "spring_level_b_energy_drift",
+      "paper_value": 0.323,
+      "measured": [
+        0.25935566425323486,
+        0.43136411905288696,
+        0.30000224709510803
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 0.25935566425323486,
+          "paper": 0.259
+        },
+        {
+          "seed": 43,
+          "measured": 0.43136411905288696,
+          "paper": 0.431
+        },
+        {
+          "seed": 44,
+          "measured": 0.30000224709510803,
+          "paper": 0.3
+        }
+      ],
+      "unit": "kinetic energy",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 0.3225681035180486,
+      "finite_seeds": 3
+    },
+    {
+      "key": "spring_level_c_linmom_drift",
+      "paper_value": 1.36,
+      "measured": [
+        1.030625820159912,
+        1.6604554653167725,
+        1.4578320980072021
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 1.030625820159912,
+          "paper": 1.03
+        },
+        {
+          "seed": 43,
+          "measured": 1.6604554653167725,
+          "paper": 1.66
+        },
+        {
+          "seed": 44,
+          "measured": 1.4578320980072021,
+          "paper": 1.46
+        }
+      ],
+      "unit": "linear momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 1.3562671812959861,
+      "finite_seeds": 3
+    },
+    {
+      "key": "spring_level_c_angmom_drift",
+      "paper_value": 1.77,
+      "measured": [
+        1.4260298013687134,
+        1.3561177253723145,
+        2.8914361000061035
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 1.4260298013687134,
+          "paper": 1.43
+        },
+        {
+          "seed": 43,
+          "measured": 1.3561177253723145,
+          "paper": 1.36
+        },
+        {
+          "seed": 44,
+          "measured": 2.8914361000061035,
+          "paper": 2.89
+        }
+      ],
+      "unit": "angular momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 1.7749244188879603,
+      "finite_seeds": 3
+    },
+    {
+      "key": "spring_level_c_energy_drift",
+      "paper_value": 0.369,
+      "measured": [
+        0.30460238456726074,
+        0.40427500009536743,
+        0.40874385833740234
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 0.30460238456726074,
+          "paper": 0.305
+        },
+        {
+          "seed": 43,
+          "measured": 0.40427500009536743,
+          "paper": 0.404
+        },
+        {
+          "seed": 44,
+          "measured": 0.40874385833740234,
+          "paper": 0.409
+        }
+      ],
+      "unit": "kinetic energy",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 0.36922163543255,
+      "finite_seeds": 3
+    },
+    {
+      "key": "spring_free_linmom_drift",
+      "paper_value": 5.64,
+      "measured": [
+        3.466130495071411,
+        7.030054092407227,
+        7.382147789001465
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 3.466130495071411,
+          "paper": 3.47
+        },
+        {
+          "seed": 43,
+          "measured": 7.030054092407227,
+          "paper": 7.03
+        },
+        {
+          "seed": 44,
+          "measured": 7.382147789001465,
+          "paper": 7.38
+        }
+      ],
+      "unit": "linear momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 5.644976051560412,
+      "finite_seeds": 3
+    },
+    {
+      "key": "spring_free_angmom_drift",
+      "paper_value": 6.06,
+      "measured": [
+        3.4366092681884766,
+        2.8491690158843994,
+        22.735393524169922
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 3.4366092681884766,
+          "paper": 3.44
+        },
+        {
+          "seed": 43,
+          "measured": 2.8491690158843994,
+          "paper": 2.85
+        },
+        {
+          "seed": 44,
+          "measured": 22.735393524169922,
+          "paper": 22.7
+        }
+      ],
+      "unit": "angular momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 6.060618518972395,
+      "finite_seeds": 3
+    },
+    {
+      "key": "spring_free_energy_drift",
+      "paper_value": 12.6,
+      "measured": [
+        5.126047134399414,
+        17.94775390625,
+        21.774776458740234
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 5.126047134399414,
+          "paper": 5.13
+        },
+        {
+          "seed": 43,
+          "measured": 17.94775390625,
+          "paper": 17.9
+        },
+        {
+          "seed": 44,
+          "measured": 21.774776458740234,
+          "paper": 21.8
+        }
+      ],
+      "unit": "kinetic energy",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 12.606140276353143,
+      "finite_seeds": 3
+    },
+    {
+      "key": "spring_lru_linmom_drift",
+      "paper_value": 3.79,
+      "measured": [
+        3.9255170822143555,
+        4.441107273101807,
+        3.12569522857666
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 3.9255170822143555,
+          "paper": 3.93
+        },
+        {
+          "seed": 43,
+          "measured": 4.441107273101807,
+          "paper": 4.44
+        },
+        {
+          "seed": 44,
+          "measured": 3.12569522857666,
+          "paper": 3.13
+        }
+      ],
+      "unit": "linear momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 3.791213611710034,
+      "finite_seeds": 3
+    },
+    {
+      "key": "spring_lru_angmom_drift",
+      "paper_value": 4.4,
+      "measured": [
+        2.717996597290039,
+        6.19632625579834,
+        5.0493316650390625
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 2.717996597290039,
+          "paper": 2.72
+        },
+        {
+          "seed": 43,
+          "measured": 6.19632625579834,
+          "paper": 6.2
+        },
+        {
+          "seed": 44,
+          "measured": 5.0493316650390625,
+          "paper": 5.05
+        }
+      ],
+      "unit": "angular momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 4.397498444660094,
+      "finite_seeds": 3
+    },
+    {
+      "key": "spring_lru_energy_drift",
+      "paper_value": 1.53,
+      "measured": [
+        1.5695406198501587,
+        1.5100173950195312,
+        1.5232146978378296
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 1.5695406198501587,
+          "paper": 1.57
+        },
+        {
+          "seed": 43,
+          "measured": 1.5100173950195312,
+          "paper": 1.51
+        },
+        {
+          "seed": 44,
+          "measured": 1.5232146978378296,
+          "paper": 1.52
+        }
+      ],
+      "unit": "kinetic energy",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 1.5340465698038435,
+      "finite_seeds": 3
+    },
+    {
+      "key": "spring_kc_fd_linmom_drift",
+      "paper_value": 1.49,
+      "measured": [
+        0.5138747692108154,
+        2.68796706199646,
+        2.3389554023742676
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 0.5138747692108154,
+          "paper": 0.514
+        },
+        {
+          "seed": 43,
+          "measured": 2.68796706199646,
+          "paper": 2.69
+        },
+        {
+          "seed": 44,
+          "measured": 2.3389554023742676,
+          "paper": 2.38
+        }
+      ],
+      "unit": "linear momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 1.478317527650403,
+      "finite_seeds": 3
+    },
+    {
+      "key": "spring_kc_fd_angmom_drift",
+      "paper_value": 1.6,
+      "measured": [
+        0.7412168383598328,
+        2.6023168563842773,
+        2.1170458793640137
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 0.7412168383598328,
+          "paper": 0.741
+        },
+        {
+          "seed": 43,
+          "measured": 2.6023168563842773,
+          "paper": 2.6
+        },
+        {
+          "seed": 44,
+          "measured": 2.1170458793640137,
+          "paper": 2.12
+        }
+      ],
+      "unit": "angular momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 1.5983746158910535,
+      "finite_seeds": 3
+    },
+    {
+      "key": "spring_kc_fd_energy_drift",
+      "paper_value": 0.927,
+      "measured": [
+        0.1428886204957962,
+        2.7830288410186768,
+        1.897157907485962
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 0.1428886204957962,
+          "paper": 0.143
+        },
+        {
+          "seed": 43,
+          "measured": 2.7830288410186768,
+          "paper": 2.78
+        },
+        {
+          "seed": 44,
+          "measured": 1.897157907485962,
+          "paper": 2.0
+        }
+      ],
+      "unit": "kinetic energy",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 0.9103455569377537,
+      "finite_seeds": 3
+    },
+    {
+      "key": "spring_kc_linmom_drift",
+      "paper_value": 1.6e-06,
+      "measured": [
+        9.274471608478052e-07,
+        2.68441590378643e-06,
+        1.615252585907001e-06
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 9.274471608478052e-07,
+          "paper": 8.6e-07
+        },
+        {
+          "seed": 43,
+          "measured": 2.68441590378643e-06,
+          "paper": 2.5e-06
+        },
+        {
+          "seed": 44,
+          "measured": 1.615252585907001e-06,
+          "paper": 1.8e-06
+        }
+      ],
+      "unit": "linear momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 1.5902295086497473e-06,
+      "finite_seeds": 3
+    },
+    {
+      "key": "spring_kc_angmom_drift",
+      "paper_value": 0.327,
+      "measured": [
+        0.42928314208984375,
+        0.30933451652526855,
+        0.2625213861465454
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 0.42928314208984375,
+          "paper": 0.429
+        },
+        {
+          "seed": 43,
+          "measured": 0.30933451652526855,
+          "paper": 0.309
+        },
+        {
+          "seed": 44,
+          "measured": 0.2625213861465454,
+          "paper": 0.263
+        }
+      ],
+      "unit": "angular momentum",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 0.32667229365024725,
+      "finite_seeds": 3
+    },
+    {
+      "key": "spring_kc_energy_drift",
+      "paper_value": 0.124,
+      "measured": [
+        0.09278249740600586,
+        0.22197705507278442,
+        0.09271901100873947
+      ],
+      "per_seed": [
+        {
+          "seed": 42,
+          "measured": 0.09278249740600586,
+          "paper": 0.0928
+        },
+        {
+          "seed": 43,
+          "measured": 0.22197705507278442,
+          "paper": 0.222
+        },
+        {
+          "seed": 44,
+          "measured": 0.09271901100873947,
+          "paper": 0.0927
+        }
+      ],
+      "unit": "kinetic energy",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "rel": 0.5
+      },
+      "geom_mean": 0.1240645328787008,
+      "finite_seeds": 3
+    }
+  ],
+  "figure": {
+    "anchor": "Tables 20 and 23",
+    "plot": "figures/kc_nbody_pareto.png",
+    "data": "figures/kc_nbody_per_fit.csv"
+  }
+}
