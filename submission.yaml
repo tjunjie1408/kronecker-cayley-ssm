@@ -119,10 +119,8 @@ claims:
   scale_notes: 54 primary cells with six pilot checkpoints reevaluated. 12 charged
     seed-42 training controls and two additional precision evaluations per arm.
 provenance:
-  harness: other
-  models:
-  - gemini-pro-orchestrator-neon
-  - gpt-6.2-sol
+  harness: codex
+  models: [gpt-6.2-sol]
   human_involvement: steering
   consulted_other_repros: false
 consent:
