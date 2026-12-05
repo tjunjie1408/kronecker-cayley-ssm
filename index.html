@@ -44,6 +44,11 @@ const FENCE = /^\s*(`{3,}|~{3,})\s*([\w+-]*)/;
 const HEADING = /^(#{1,6})\s+(.+?)(?:\s+#+)?\s*$/;
 const INLINE = /`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^()\s]+)\)|\*(?!\s)([^*]+?)\*|_(?!\s)([^_]+?)_(?!\w)/g;
 
+function isRenderedHtml(text, contentType = "") {
+  return /text\/html/i.test(contentType)
+    || /^\s*<(?:!doctype|head\b|html\b|div\b[^>]*class=["'][^"']*container)/i.test(text);
+}
+
 function indentOf(line) {
   return line.match(/^\s*/)[0].replace(/\t/g, "    ").length;
 }
@@ -223,10 +228,66 @@ function parseClaims(source) {
 }
 
 // DOM rendering. Only createElement/textContent/appendChild; no HTML string injection.
-async function read(path) {
+const SAFE_HTML_TAGS = new Set([
+  "H1", "H2", "H3", "H4", "H5", "H6", "P", "UL", "OL", "LI", "PRE", "CODE",
+  "STRONG", "B", "EM", "I", "A", "TABLE", "THEAD", "TBODY", "TR", "TH", "TD",
+  "BLOCKQUOTE", "HR", "SPAN", "BR",
+]);
+const STRIP_HTML_TAGS = new Set(["SCRIPT", "STYLE", "LINK", "SVG", "IFRAME", "OBJECT", "EMBED"]);
+
+async function readDocument(path) {
   const response = await fetch(path);
   if (!response.ok) throw new Error(path);
-  return response.text();
+  return {
+    text: await response.text(),
+    contentType: response.headers.get("content-type") || "",
+  };
+}
+async function read(path) {
+  return (await readDocument(path)).text;
+}
+function appendSanitizedChildren(target, source) {
+  for (const child of source.childNodes) {
+    if (child.nodeType === 3) {
+      target.appendChild(document.createTextNode(child.nodeValue));
+      continue;
+    }
+    if (child.nodeType !== 1) continue;
+    const tag = child.tagName.toUpperCase();
+    if (STRIP_HTML_TAGS.has(tag) || child.classList?.contains("header-link")) continue;
+    if (!SAFE_HTML_TAGS.has(tag)) {
+      appendSanitizedChildren(target, child);
+      continue;
+    }
+    if (tag === "A") {
+      const href = child.getAttribute("href") || "";
+      if (!safeHref(href)) {
+        appendSanitizedChildren(target, child);
+        continue;
+      }
+      const link = document.createElement("a");
+      link.setAttribute("href", href);
+      appendSanitizedChildren(link, child);
+      target.appendChild(link);
+      continue;
+    }
+    const clean = document.createElement(tag.toLowerCase());
+    if (tag === "CODE") {
+      const lang = [...child.classList].find(name => /^language-[\w+-]+$/.test(name));
+      if (lang) clean.className = lang;
+    } else if (tag === "OL" && child.hasAttribute("start")) {
+      const start = parseInt(child.getAttribute("start"), 10);
+      if (Number.isFinite(start)) clean.start = start;
+    }
+    appendSanitizedChildren(clean, child);
+    target.appendChild(clean);
+  }
+}
+function renderSafeHtml(parent, html) {
+  const parsed = new DOMParser().parseFromString(html, "text/html");
+  const root = parsed.querySelector(".prose") || parsed.body;
+  parent.replaceChildren();
+  appendSanitizedChildren(parent, root);
 }
 function add(parent, tag, value) {
   const el = document.createElement(tag);
@@ -296,9 +357,14 @@ function comparison(parent, quantities, system) {
 window.addEventListener("DOMContentLoaded", async () => {
   const intro = document.getElementById("readme");
   try {
-    const blocks = parseMarkdown(await read("README.md"));
-    intro.replaceChildren();
-    renderMarkdown(intro, blocks);
+    const readme = await readDocument("README.md");
+    if (isRenderedHtml(readme.text, readme.contentType)) {
+      renderSafeHtml(intro, readme.text);
+    } else {
+      const blocks = parseMarkdown(readme.text);
+      intro.replaceChildren();
+      renderMarkdown(intro, blocks);
+    }
   } catch {
     intro.replaceChildren();
     const note = add(intro, "p", "Read the reproduction overview in ");
