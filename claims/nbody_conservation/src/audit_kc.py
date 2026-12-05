@@ -213,6 +213,7 @@ def run_self_check() -> dict[str, Any]:
     kron_err = float((lhs - rhs).abs().max().item())
 
     # 2. FastKCCore zero-mode preservation: upstream float32-state/float64-solve vs all-float32 vs true float64.
+    torch.manual_seed(0)
     core = FastKCCore(N * m, N, action_dim=4, solve_fp="float32").eval()
     z0 = torch.complex(
         torch.randn(8, N * m, dtype=torch.float32, generator=rng),

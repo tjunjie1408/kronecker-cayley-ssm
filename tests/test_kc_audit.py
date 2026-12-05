@@ -5,9 +5,13 @@ from __future__ import annotations
 import csv
 import json
 import math
+import re
+import shutil
+import subprocess
 import sys
 from collections import defaultdict
 from decimal import Decimal
+from html.parser import HTMLParser
 from pathlib import Path
 
 import numpy as np
@@ -66,6 +70,10 @@ def test_self_check_algebraic_and_velocity_gradient_proof() -> None:
     assert res["vel_weight_max_grad_supervised_loss"] > 0.0
     assert res["tied_decoder_200step_linmom_drift"] < 1e-5
     assert res["unconstrained_decoder_200step_linmom_drift"] > 1e-2
+
+
+def test_self_check_is_deterministic() -> None:
+    assert audit_kc.run_self_check() == audit_kc.run_self_check()
 
 
 def test_smoke_fit_synthetic_offline(tmp_path: Path) -> None:
@@ -245,3 +253,84 @@ def test_billing_summary_reconciles_by_app_and_resource():
     assert dict(per_resource) == {k: Decimal(v) for k, v in summary["resource_totals_usd"].items()}
     assert Decimal(0) < sum(per_app.values()) == sum(per_resource.values()) == Decimal(summary["total_usd"]) <= 8
     assert Decimal(summary["l4_billed_hours"]) == per_resource["L4"] / Decimal(summary["l4_rate_usd_per_hour"])
+
+
+class _PageParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.refs: list[str] = []
+        self.scripts: list[str] = []
+        self._in_script = False
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "script":
+            self._in_script = True
+            self.scripts.append("")
+            self.refs.append(attrs.get("src") or "")
+        elif tag == "link":
+            self.refs.append(attrs.get("href") or "")
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self._in_script = False
+
+    def handle_data(self, data):
+        if self._in_script:
+            self.scripts[-1] += data
+
+
+def test_index_html_has_no_external_cdn_and_parses_js(tmp_path):
+    page = (ROOT / "index.html").read_text(encoding="utf-8")
+    parser = _PageParser()
+    parser.feed(page)
+    assert parser.scripts, "index.html must keep its inline renderer"
+    assert not [ref for ref in parser.refs if ref.startswith(("http://", "https://", "//"))]
+    assert "cdn.jsdelivr.net" not in page
+    assert not re.search(r"\d+vh\b", page)
+    script = "\n".join(parser.scripts)
+    assert not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write", script)
+    node = shutil.which("node")
+    if node:
+        source = tmp_path / "inline.js"
+        source.write_text(script, encoding="utf-8")
+        check = subprocess.run([node, "--check", str(source)], capture_output=True, text=True)
+        assert check.returncode == 0, check.stderr
+    else:
+        assert script.count("{") == script.count("}")
+
+
+def test_tracked_files_use_lf_have_no_fc_ids_and_reconcile_four_apps():
+    yaml = pytest.importorskip("yaml")
+    attributes = (ROOT / ".gitattributes").read_text(encoding="utf-8").splitlines()
+    assert "* text=auto eol=lf" in attributes and "*.png binary" in attributes
+    if not (ROOT / ".git").exists() or shutil.which("git") is None:
+        pytest.skip("Tracked-file checks need the Git checkout")
+    listing = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z"], capture_output=True, check=True)
+    for name in filter(None, listing.stdout.decode("utf-8").split("\0")):
+        path = ROOT / name
+        if path.suffix.lower() == ".png" or not path.is_file():
+            continue
+        raw = path.read_bytes()
+        assert b"\r\n" not in raw, f"CRLF in {name}"
+        assert not raw.startswith(b"\xef\xbb\xbf"), f"BOM in {name}"
+
+    call_id = re.compile(r"fc[-][0-9A-Za-z]{10,}")
+    manifest_path = ROOT / "submission.yaml"
+    logs = ROOT / "claims/nbody_conservation/logs"
+    for path in [manifest_path, *(p for p in logs.rglob("*") if p.is_file())]:
+        assert not call_id.search(path.read_text(encoding="utf-8")), f"Modal call ID in {path.name}"
+
+    manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+    billing = json.loads((logs / "billing_summary.json").read_text(encoding="utf-8"))
+    job_ids = manifest["compute"]["job_ids"]
+    assert sorted(job_ids) == sorted([
+        "ap-PgVer7NOR0LGlvK8S82LyM", "ap-ubpqJqyYjGlO6M1xqc2nFL",
+        "ap-6zdvuJOMxv6bG7lrKv95yY", "ap-p0u7g1rShHXPhdfvmDZsbJ",
+    ])
+    assert set(job_ids) == set(billing["app_totals_usd"])
+    l4_hours = Decimal(billing["resource_totals_usd"]["L4"]) / Decimal(billing["l4_rate_usd_per_hour"])
+    assert math.isclose(manifest["compute"]["gpu_hours"], float(l4_hours), rel_tol=1e-12)
+    provenance = manifest["provenance"]
+    assert (provenance["harness"], provenance["models"]) == ("codex", ["gpt-6.2-sol"])
+    assert provenance["trace"] == "https://huggingface.co/datasets/tjunjie1408/neurips26-repro-agent-traces"

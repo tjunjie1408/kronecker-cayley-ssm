@@ -1,2 +1,2 @@
-claims/nbody_conservation/run.sh text eol=lf
-index.html text eol=lf
+* text=auto eol=lf
+*.png binary

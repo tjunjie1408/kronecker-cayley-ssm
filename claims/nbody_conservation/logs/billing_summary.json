@@ -44,19 +44,41 @@
       "app_id": "ap-ubpqJqyYjGlO6M1xqc2nFL",
       "resource": "CPU",
       "usd": "0.00399487"
+    },
+    {
+      "app_id": "ap-PgVer7NOR0LGlvK8S82LyM",
+      "resource": "L4",
+      "usd": "0.27000213"
+    },
+    {
+      "app_id": "ap-PgVer7NOR0LGlvK8S82LyM",
+      "resource": "Memory",
+      "usd": "0.05469170"
+    },
+    {
+      "app_id": "ap-PgVer7NOR0LGlvK8S82LyM",
+      "resource": "CPU",
+      "usd": "0.13564004"
+    },
+    {
+      "app_id": "ap-PgVer7NOR0LGlvK8S82LyM",
+      "resource": "Network Egress",
+      "usd": "0.00007665"
     }
   ],
   "app_totals_usd": {
+    "ap-PgVer7NOR0LGlvK8S82LyM": "0.46041052",
     "ap-ubpqJqyYjGlO6M1xqc2nFL": "0.03666100",
     "ap-6zdvuJOMxv6bG7lrKv95yY": "3.27666511",
     "ap-p0u7g1rShHXPhdfvmDZsbJ": "0.00366584"
   },
   "resource_totals_usd": {
-    "L4": "2.71713393",
-    "Memory": "0.23752848",
-    "CPU": "0.36232954"
+    "L4": "2.98713606",
+    "Memory": "0.29222018",
+    "CPU": "0.49796958",
+    "Network Egress": "0.00007665"
   },
-  "total_usd": "3.31699195",
+  "total_usd": "3.77740247",
   "l4_rate_usd_per_hour": "0.74000",
-  "l4_billed_hours": "3.671802608108108108108108108"
+  "l4_billed_hours": "4.036670351351351351351351351"
 }

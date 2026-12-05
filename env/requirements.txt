@@ -1,3 +1,4 @@
+# CPU-only Linux: first run `python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.11.0'` to avoid the CUDA wheel.
 torch==2.11.0
 numpy==2.2.6
 scipy==1.15.2

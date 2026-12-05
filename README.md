@@ -28,6 +28,8 @@ The [paper report](PAPER_REPORT.md) gives the verdict, comparisons, and charged 
 ## Local Setup & Offline Checks
 
 ```bash
+# CPU-only Linux: install the CPU wheel first so pip does not pull the CUDA build.
+python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.11.0'
 python -m pip install -r env/requirements.txt
 bash data/fetch.sh
 bash claims/nbody_conservation/run.sh --mode self_check

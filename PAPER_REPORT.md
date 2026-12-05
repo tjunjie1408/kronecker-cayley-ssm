@@ -110,6 +110,8 @@ Tied KC has the highest Protocol 1 position MSE in every system. Its Protocol 2 
 | kc_fd | 2.26 / 2.26 / 2.26 | 0.000233 / 9.42e-06 / 7.81e-14 | 0.0344 / 0.0344 / 0.0344 |
 | kc | 6.37e-06 / 1.83e-06 / 1.23e-14 | 2.48e-05 / 6.91e-06 / 4.51e-14 | 1.58e-06 / 3.71e-07 / 2.84e-15 |
 
+The Level C `p2_level_c_phase_dtype` column is blank for twelve audits, which ran with the default FP32 phases before that field was logged: the nine primary fits in the per-fit CSV and the `batch_32`, `supervise_vel` and `all_fp32` controls. The controls `primary` row repeats the charged seed-42 primary fit. The corrected `all_fp64` control logged `torch.float64`, and the current harness logs `torch.float32` for the default path.
+
 ## Reviewer audit
 
 | Dimension | Evidence and interpretation |
