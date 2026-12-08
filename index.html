@@ -3,58 +3,707 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kronecker–Cayley N-body reproduction</title>
+<title>Kronecker–Cayley N-body Reproduction (arXiv:2611.02174)</title>
 <style>
-  :root { color-scheme: light dark; }
-  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 0 auto; padding: 24px 16px; line-height: 1.55; }
-  table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; white-space: nowrap; }
-  td, th { border: 1px solid #8887; padding: 6px 8px; text-align: left; font-variant-numeric: tabular-nums; }
-  .claim { border: 1px solid #8887; border-radius: 8px; padding: 12px 16px; margin: 16px 0; }
-  .table-scroll { overflow-x: auto; }
-  img { max-width: 100%; height: auto; background: white; }
-  figure { margin: 16px 0; }
-  code { overflow-wrap: anywhere; background: #8882; padding: 1px 4px; border-radius: 4px; }
-  pre { overflow-x: auto; background: #8882; padding: 8px 12px; border-radius: 6px; }
-  pre code { background: none; padding: 0; overflow-wrap: normal; }
-  nav { display: flex; flex-wrap: wrap; gap: 12px; }
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --fg: #202124;
+    --muted: #5f6368;
+    --surface: #f8fafc;
+    --rail: #f1f3f4;
+    --bd: #e2e8f0;
+    --blue: #1a73e8;
+    --blue-soft: #4285f4;
+    --red: #ea4335;
+    --orange: #fa7b17;
+    --yellow: #fbbc04;
+    --link: #1a73e8;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Google Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .g-bar {
+    height: 3px;
+    width: 100%;
+    background: linear-gradient(90deg, #4285f4 0 25%, #ea4335 25% 50%, #fa7b17 50% 75%, #fbbc04 75% 100%);
+  }
+  .page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 14px 18px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  a { color: var(--link); }
+  .hero {
+    background: linear-gradient(135deg, #ffffff 0%, #f8faff 62%, #fffbf2 100%);
+    border: 1px solid var(--bd);
+    border-radius: 14px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--bd);
+    background: #ffffff;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .pill-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .pill-blue {
+    background: #e8f0fe;
+    border-color: #d2e3fc;
+    color: #174ea6;
+  }
+  .pill-orange {
+    background: #fef3e6;
+    border-color: #fde2c4;
+    color: #b05a00;
+  }
+  .pill-verified {
+    background: #e8f0fe;
+    border-color: #aecbfa;
+    color: #174ea6;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--fg);
+  }
+  .hero-sub {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  .nav-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-top: 4px;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--blue);
+    color: #ffffff;
+    border: 1px solid var(--blue);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 1px 3px rgba(26, 115, 232, 0.25);
+    transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  }
+  .btn-primary:hover {
+    background: #1557b0;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(26, 115, 232, 0.28);
+  }
+  .nav-chip {
+    display: inline-flex;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #3c4043;
+    background: var(--rail);
+    border: 1px solid var(--bd);
+    border-radius: 999px;
+    padding: 5px 11px;
+    text-decoration: none;
+    transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .nav-chip:hover {
+    background: #ffffff;
+    border-color: var(--blue-soft);
+    color: var(--blue);
+  }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 860px) {
+    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) {
+    .kpi-strip { grid-template-columns: minmax(0, 1fr); }
+  }
+  .kpi-card {
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-top: 3px solid var(--blue);
+    border-radius: 12px;
+    padding: 11px 13px;
+    box-shadow: var(--shadow);
+    transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .kpi-card.k-red { border-top-color: var(--red); }
+  .kpi-card.k-orange { border-top-color: var(--orange); }
+  .kpi-card.k-yellow { border-top-color: var(--yellow); }
+  .kpi-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .kpi-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .kpi-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--fg);
+    margin: 3px 0 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .card {
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+    padding: 14px 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .claim {
+    border: 1px solid var(--bd);
+    border-left: 4px solid var(--blue);
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 12px 15px;
+  }
+  .claim h3 {
+    margin: 0;
+    font-size: 15px;
+    color: var(--fg);
+  }
+  .claim-meta {
+    color: var(--muted);
+    font-size: 12.5px;
+    margin: 5px 0 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .claim p {
+    margin: 6px 0 10px;
+  }
+  details.sys-panel {
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    background: var(--surface);
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  details.sys-panel summary {
+    cursor: pointer;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--fg);
+    background: #f8faff;
+    border-bottom: 1px solid transparent;
+    user-select: none;
+  }
+  details.sys-panel[open] summary {
+    border-bottom-color: var(--bd);
+  }
+  details.sys-panel .table-scroll {
+    margin: 0;
+    background: #ffffff;
+  }
+  .table-scroll {
+    overflow-x: auto;
+    margin: 6px 0 12px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 0;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  td, th {
+    border: 1px solid var(--bd);
+    padding: 6px 10px;
+    text-align: left;
+    vertical-align: top;
+    font-variant-numeric: tabular-nums;
+  }
+  th {
+    background: #f8faff;
+    color: #3c4043;
+    font-weight: 700;
+  }
+  tbody tr:nth-child(even) {
+    background: var(--surface);
+  }
+  tbody tr:hover {
+    background: #f1f6fe;
+  }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .fig-card {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--bd);
+    border-radius: 10px;
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  }
+  .fig-card:hover {
+    border-color: var(--blue-soft);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+  }
+  .fig-title-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .fig-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--blue);
+  }
+  .fig-num.n-orange { background: var(--orange); }
+  .fig-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--fg);
+  }
+  .fig-btn {
+    appearance: none;
+    border: 1px solid var(--bd);
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 6px;
+    cursor: zoom-in;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    transition: border-color 150ms ease;
+  }
+  .fig-btn:hover {
+    border-color: var(--blue);
+  }
+  .fig-btn img {
+    max-width: 1080px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: 5px;
+    background: #ffffff;
+  }
+  .fig-card.fig-pareto .fig-btn img {
+    max-width: 920px;
+  }
+  figcaption {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .article-head {
+    border-bottom: 1px solid var(--bd);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .article-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .doc-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    padding: 3px;
+    background: var(--rail);
+    border: 1px solid var(--bd);
+    border-radius: 999px;
+  }
+  .doc-tab {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #3c4043;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  }
+  .doc-tab:hover {
+    background: #ffffff;
+    color: var(--fg);
+  }
+  .doc-tab.active {
+    background: var(--blue);
+    color: #ffffff;
+    box-shadow: 0 1px 3px rgba(26, 115, 232, 0.25);
+  }
+  .raw-doc-link {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--bd);
+    border-radius: 999px;
+    padding: 3px 10px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .raw-doc-link:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  .readme-body h1 {
+    margin: 0 0 8px;
+    font-size: 19px;
+    border-bottom: 1px solid var(--bd);
+    padding-bottom: 6px;
+  }
+  .readme-body h2 {
+    margin: 18px 0 6px;
+    font-size: 15.5px;
+    color: var(--fg);
+  }
+  .readme-body h3 {
+    margin: 13px 0 5px;
+    font-size: 14px;
+  }
+  .readme-body p, .readme-body ul, .readme-body ol {
+    margin: 6px 0 10px;
+  }
+  .readme-body li {
+    margin: 3px 0;
+  }
+  .md-hr {
+    border: 0;
+    border-top: 1px solid var(--bd);
+    margin: 16px 0;
+  }
+  .md-quote {
+    margin: 8px 0 12px;
+    padding: 8px 12px;
+    background: #f8faff;
+    border-left: 3px solid var(--blue);
+    border-radius: 0 8px 8px 0;
+    color: #3c4043;
+  }
+  .md-quote p:last-child {
+    margin-bottom: 0;
+  }
+  code {
+    overflow-wrap: anywhere;
+    background: var(--rail);
+    border: 1px solid var(--bd);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+  pre {
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--bd);
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin: 6px 0 12px;
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    overflow-wrap: normal;
+  }
+  dialog.lightbox {
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+    padding: 12px;
+    max-width: min(94%, 1080px);
+    max-height: 760px;
+    background: #ffffff;
+    box-shadow: 0 20px 48px rgba(15, 23, 42, 0.24);
+  }
+  dialog.lightbox::backdrop {
+    background: rgba(15, 23, 42, 0.52);
+  }
+  .lb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .lb-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--fg);
+  }
+  .lb-close {
+    appearance: none;
+    border: 1px solid var(--bd);
+    background: var(--rail);
+    color: var(--fg);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .lb-close:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  .lb-img {
+    display: block;
+    max-width: 100%;
+    max-height: 680px;
+    width: auto;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 8px;
+    border: 1px solid var(--bd);
+  }
 </style>
 </head>
 <body>
-<nav aria-label="Evidence">
-  <a href="PAPER_REPORT.md">Paper report</a>
-  <a href="NOTES.md">Audit notes</a>
-  <a href="figures/kc_nbody_per_fit.csv">Per-seed CSV</a>
-  <a href="figures/kc_nbody_controls.csv">Controls CSV</a>
-</nav>
-<main>
-  <div id="readme">Loading logbook…</div>
-  <h2>Table 20 and Table 23</h2>
-  <div id="claims" aria-live="polite"></div>
-  <figure>
-    <img src="figures/kc_nbody_pareto.png" alt="Linear momentum drift versus position MSE and center-of-mass displacement by system">
-  </figure>
-  <figure>
-    <img src="figures/kc_nbody_controls.png" alt="Charged seed-42 velocity, batch-size, and precision controls" loading="lazy">
-  </figure>
+<div class="g-bar" aria-hidden="true"></div>
+<main class="page">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="pill-row">
+        <span class="pill pill-blue">NeurIPS 2026 Reproduction</span>
+        <span class="pill pill-mono">arXiv:2611.02174</span>
+        <span class="pill pill-orange">Table 20 · Table 23</span>
+      </div>
+      <span class="pill pill-verified">VERIFIED · Full Scale · L4</span>
+    </div>
+    <h1>Kronecker–Cayley Stable SSM</h1>
+    <p class="hero-sub">Full-scale NVIDIA L4 N-body conservation reproduction across charged, gravity, and spring systems (54 primary runs + 24 velocity, batch, and FP64 controls).</p>
+    <nav class="nav-bar" aria-label="Evidence">
+      <a class="btn-primary" href="https://huggingface.co/spaces/tjunjie1408/neurips26-explainer-2611.02174" target="_blank" rel="noopener">Interactive Explainer ↗</a>
+      <a class="nav-chip" href="https://huggingface.co/datasets/tjunjie1408/neurips26-repro-2611.02174-kc-ssm" target="_blank" rel="noopener">Open Artifact Dataset ↗</a>
+      <a class="nav-chip" href="PAPER_REPORT.md" data-doc="PAPER_REPORT.md">Paper report</a>
+      <a class="nav-chip" href="NOTES.md" data-doc="NOTES.md">Audit notes</a>
+      <a class="nav-chip" href="submission.yaml">submission.yaml</a>
+      <a class="nav-chip" href="claims/nbody_conservation/results.json">results.json</a>
+      <a class="nav-chip" href="figures/kc_nbody_per_fit.csv">Per-seed CSV</a>
+      <a class="nav-chip" href="figures/kc_nbody_summary.csv">Summary CSV</a>
+      <a class="nav-chip" href="figures/kc_nbody_controls.csv">Controls CSV</a>
+    </nav>
+  </header>
+
+  <section class="kpi-strip" aria-label="Key reproduced metrics">
+    <div class="kpi-card">
+      <div class="kpi-label">Table 20 Parity (42 GMs)</div>
+      <div class="kpi-value">≤ 10.64%</div>
+      <div class="kpi-sub">All 42 means match · 3/3 non-finite cells match</div>
+    </div>
+    <div class="kpi-card k-red">
+      <div class="kpi-label">Tied KC Momentum Drift</div>
+      <div class="kpi-value">1.59e−6 – 3.51e−6</div>
+      <div class="kpi-sub">1,000-step P2 floor across all 3 systems</div>
+    </div>
+    <div class="kpi-card k-orange">
+      <div class="kpi-label">Tied KC Gravity CoM</div>
+      <div class="kpi-value">0.507 err</div>
+      <div class="kpi-sub">Frozen decoded CoM 2.61e−7 · worst pos MSE</div>
+    </div>
+    <div class="kpi-card k-yellow">
+      <div class="kpi-label">End-to-End FP64 Floor</div>
+      <div class="kpi-value">1.23e−14</div>
+      <div class="kpi-sub">&gt;8-order drop vs 6.37e−6 FP32 · same weights</div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="claims-heading">
+    <div class="section-head">
+      <h2 id="claims-heading">Table 20 &amp; Table 23 Claim Evidence</h2>
+      <span class="hint">Loaded live from submission.yaml &amp; results.json</span>
+    </div>
+    <div id="claims" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="figures-heading">
+    <div class="section-head">
+      <h2 id="figures-heading">Reproduced Figures</h2>
+      <span class="hint">Click any plot to enlarge</span>
+    </div>
+    <div class="gallery-grid">
+      <figure class="fig-card fig-pareto">
+        <div class="fig-title-row">
+          <span class="fig-num">01</span>
+          <span class="fig-name">Conservation vs Accuracy Pareto &amp; CoM Displacement</span>
+        </div>
+        <button class="fig-btn" type="button" data-zoom="figures/kc_nbody_pareto.png" data-caption="Linear momentum drift versus position MSE and center-of-mass displacement by system.">
+          <img src="figures/kc_nbody_pareto.png" alt="Linear momentum drift versus position MSE and center-of-mass displacement by system">
+        </button>
+        <figcaption>Linear momentum drift versus frame-40 position MSE and center-of-mass displacement across charged, gravity, and spring N-body rollouts.</figcaption>
+      </figure>
+      <figure class="fig-card">
+        <div class="fig-title-row">
+          <span class="fig-num n-orange">02</span>
+          <span class="fig-name">Charged Seed-42 Velocity, Batch-32, and FP64 Controls</span>
+        </div>
+        <button class="fig-btn" type="button" data-zoom="figures/kc_nbody_controls.png" data-caption="Charged seed-42 velocity, batch-size, and precision controls.">
+          <img src="figures/kc_nbody_controls.png" alt="Charged seed-42 velocity, batch-size, and precision controls" loading="lazy">
+        </button>
+        <figcaption>Charged seed-42 velocity supervision, batch-size 32 vs 100, and FP32 vs upstream vs end-to-end FP64 rollout precision controls.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="card" id="article-card" aria-labelledby="logbook-heading">
+    <div class="section-head article-head">
+      <div class="article-title-group">
+        <h2 id="logbook-heading">Articles &amp; Audit Notes</h2>
+        <div class="doc-tabs" role="tablist" aria-label="Reproduction documents">
+          <button class="doc-tab active" type="button" role="tab" aria-selected="true" data-doc-tab="README.md">Overview (README.md)</button>
+          <button class="doc-tab" type="button" role="tab" aria-selected="false" data-doc-tab="PAPER_REPORT.md">Paper Report (PAPER_REPORT.md)</button>
+          <button class="doc-tab" type="button" role="tab" aria-selected="false" data-doc-tab="NOTES.md">Audit Notes (NOTES.md)</button>
+        </div>
+      </div>
+      <a class="raw-doc-link" id="raw-doc-link" href="README.md" target="_blank" rel="noopener">Raw README.md ↗</a>
+    </div>
+    <div id="readme" class="readme-body">Loading article…</div>
+  </section>
 </main>
 <script>
-// Pure parsers (no DOM access) for README.md and submission.yaml.
 const LIST_ITEM = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
 const FENCE = /^\s*(`{3,}|~{3,})\s*([\w+-]*)/;
 const HEADING = /^(#{1,6})\s+(.+?)(?:\s+#+)?\s*$/;
+const HR_LINE = /^\s*([-*_])(?:\s*\1){2,}\s*$/;
+const QUOTE_LINE = /^\s*>\s?(.*)$/;
+const TABLE_SEP = /^\s*\|?\s*:?-{2,}:?(?:\s*\|\s*:?-{2,}:?)+\s*\|?\s*$/;
 const INLINE = /`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^()\s]+)\)|\*(?!\s)([^*]+?)\*|_(?!\s)([^_]+?)_(?!\w)/g;
+const DOC_FILES = new Set(["README.md", "PAPER_REPORT.md", "NOTES.md"]);
 
 function isRenderedHtml(text, contentType = "") {
   return /text\/html/i.test(contentType)
     || /^\s*<(?:!doctype|head\b|html\b|div\b[^>]*class=["'][^"']*container)/i.test(text);
 }
-
-function indentOf(line) {
-  return line.match(/^\s*/)[0].replace(/\t/g, "    ").length;
+function indentOf(line) { return line.match(/^\s*/)[0].replace(/\t/g, "    ").length; }
+function isTableStart(lines, i) {
+  return i + 1 < lines.length && lines[i].includes("|") && TABLE_SEP.test(lines[i + 1]);
+}
+function isBlockStart(line, lines, i) {
+  return FENCE.test(line) || HEADING.test(line) || HR_LINE.test(line) || QUOTE_LINE.test(line)
+    || LIST_ITEM.test(line) || (lines ? isTableStart(lines, i) : false);
 }
 
-function isBlockStart(line) {
-  return FENCE.test(line) || HEADING.test(line) || LIST_ITEM.test(line);
+function splitTableRow(line) {
+  let s = line.trim();
+  if (s.startsWith("|")) s = s.slice(1);
+  if (s.endsWith("|") && !s.endsWith("\\|")) s = s.slice(0, -1);
+  const cells = [];
+  let cur = "", inCode = false;
+  for (let k = 0; k < s.length; k++) {
+    const ch = s[k];
+    if (ch === "\\" && k + 1 < s.length && s[k + 1] === "|") { cur += "|"; k++; continue; }
+    if (ch === "`") { inCode = !inCode; cur += ch; continue; }
+    if (ch === "|" && !inCode) { cells.push(cur.trim()); cur = ""; continue; }
+    cur += ch;
+  }
+  cells.push(cur.trim());
+  return cells;
+}
+
+function parseAligns(sepLine) {
+  return splitTableRow(sepLine).map(c => {
+    const t = c.trim();
+    if (t.startsWith(":") && t.endsWith(":")) return "center";
+    if (t.endsWith(":")) return "right";
+    return "left";
+  });
+}
+
+function slugify(text) {
+  return text.toLowerCase().replace(/`([^`]*)`/g, "$1").replace(/[^a-z0-9\s-]/g, "")
+    .trim().replace(/\s+/g, "-");
 }
 
 function parseList(lines, start, indent) {
@@ -66,28 +715,16 @@ function parseList(lines, start, indent) {
     if (!line.trim()) {
       let next = i + 1;
       while (next < lines.length && !lines[next].trim()) next++;
-      if (next < lines.length && LIST_ITEM.test(lines[next]) && indentOf(lines[next]) >= indent) {
-        i = next;
-        continue;
-      }
+      if (next < lines.length && LIST_ITEM.test(lines[next]) && indentOf(lines[next]) >= indent) { i = next; continue; }
       break;
     }
     const item = line.match(LIST_ITEM);
     const depth = indentOf(line);
     const last = list.items[list.items.length - 1];
-    if (item && depth === indent) {
-      list.items.push({ text: item[3].trim(), children: [] });
-      i++;
-    } else if (item && depth > indent && last) {
-      const [child, next] = parseList(lines, i, depth);
-      last.children.push(child);
-      i = next;
-    } else if (!item && depth > indent && last && !FENCE.test(line)) {
-      last.text += " " + line.trim();
-      i++;
-    } else {
-      break;
-    }
+    if (item && depth === indent) { list.items.push({ text: item[3].trim(), children: [] }); i++; }
+    else if (item && depth > indent && last) { const [child, next] = parseList(lines, i, depth); last.children.push(child); i = next; }
+    else if (!item && depth > indent && last && !FENCE.test(line)) { last.text += " " + line.trim(); i++; }
+    else break;
   }
   return [list, i];
 }
@@ -99,35 +736,38 @@ function parseMarkdown(source) {
   let i = 0;
   while (i < lines.length) {
     const line = lines[i];
-    if (!line.trim()) {
-      i++;
-      continue;
-    }
+    if (!line.trim()) { i++; continue; }
     const fence = line.match(FENCE);
     if (fence) {
-      const body = [];
-      i++;
+      const body = []; i++;
       while (i < lines.length && !lines[i].trim().startsWith(fence[1])) body.push(lines[i++]);
       i++;
       blocks.push({ type: "code", lang: fence[2], text: body.join("\n") });
       continue;
     }
+    if (HR_LINE.test(line)) { blocks.push({ type: "hr" }); i++; continue; }
     const heading = line.match(HEADING);
-    if (heading) {
-      blocks.push({ type: "heading", level: heading[1].length, text: heading[2] });
-      i++;
+    if (heading) { blocks.push({ type: "heading", level: heading[1].length, text: heading[2] }); i++; continue; }
+    if (QUOTE_LINE.test(line)) {
+      const qLines = [];
+      while (i < lines.length && QUOTE_LINE.test(lines[i])) qLines.push(lines[i++].match(QUOTE_LINE)[1]);
+      blocks.push({ type: "blockquote", blocks: parseMarkdown(qLines.join("\n")) });
       continue;
     }
-    if (LIST_ITEM.test(line)) {
-      const [list, next] = parseList(lines, i, indentOf(line));
-      blocks.push(list);
-      i = next;
+    if (isTableStart(lines, i)) {
+      const headers = splitTableRow(lines[i]);
+      const aligns = parseAligns(lines[i + 1]);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].trim() && lines[i].includes("|") && !FENCE.test(lines[i]) && !HEADING.test(lines[i])) {
+        rows.push(splitTableRow(lines[i++]));
+      }
+      blocks.push({ type: "table", headers, aligns, rows });
       continue;
     }
+    if (LIST_ITEM.test(line)) { const [list, next] = parseList(lines, i, indentOf(line)); blocks.push(list); i = next; continue; }
     const paragraph = [];
-    while (i < lines.length && lines[i].trim() && !(paragraph.length && isBlockStart(lines[i]))) {
-      paragraph.push(lines[i++].trim());
-    }
+    while (i < lines.length && lines[i].trim() && !(paragraph.length && isBlockStart(lines[i], lines, i))) paragraph.push(lines[i++].trim());
     blocks.push({ type: "paragraph", text: paragraph.join(" ") });
   }
   return blocks;
@@ -145,23 +785,13 @@ function parseInline(text) {
   let last = 0;
   let match;
   while ((match = inline.exec(text))) {
-    // `_em_` must not follow a word character; checked here because Safari < 16.4 lacks lookbehind.
-    if (match[6] !== undefined && /\w/.test(text[match.index - 1] ?? "")) {
-      inline.lastIndex = match.index + 1;
-      continue;
-    }
+    if (match[6] !== undefined && /\w/.test(text[match.index - 1] ?? "")) { inline.lastIndex = match.index + 1; continue; }
     if (match.index > last) tokens.push({ type: "text", text: text.slice(last, match.index) });
-    if (match[1] !== undefined) {
-      tokens.push({ type: "code", text: match[1] });
-    } else if (match[2] !== undefined) {
-      tokens.push({ type: "strong", children: parseInline(match[2]) });
-    } else if (match[3] !== undefined) {
-      tokens.push(safeHref(match[4])
-        ? { type: "link", href: match[4], children: parseInline(match[3]) }
-        : { type: "text", text: match[0] });
-    } else {
-      tokens.push({ type: "em", children: parseInline(match[5] ?? match[6]) });
-    }
+    if (match[1] !== undefined) tokens.push({ type: "code", text: match[1] });
+    else if (match[2] !== undefined) tokens.push({ type: "strong", children: parseInline(match[2]) });
+    else if (match[3] !== undefined) {
+      tokens.push(safeHref(match[4]) ? { type: "link", href: match[4], children: parseInline(match[3]) } : { type: "text", text: match[0] });
+    } else tokens.push({ type: "em", children: parseInline(match[5] ?? match[6]) });
     last = match.index + match[0].length;
   }
   if (last < text.length) tokens.push({ type: "text", text: text.slice(last) });
@@ -179,55 +809,37 @@ function parseScalar(raw) {
   return plain;
 }
 
-// Reads the top-level `claims:` sequence of flat mappings; other sections are skipped.
 function parseClaims(source) {
   const claims = [];
-  let inClaims = false;
-  let dashIndent = null;
-  let claim = null;
-  let key = null;
-  let raw = null;
+  let inClaims = false, dashIndent = null, claim = null, key = null, raw = "", blockScalar = false;
   const finish = () => {
-    if (claim && key !== null) claim[key] = parseScalar(raw);
-    key = null;
+    if (claim && key !== null) claim[key] = blockScalar ? raw.trim() : parseScalar(raw);
+    key = null; raw = ""; blockScalar = false;
   };
   for (const line of source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n")) {
     if (!line.trim() || /^\s*#/.test(line)) continue;
-    const indent = indentOf(line);
-    const body = line.trim();
-    if (indent === 0 && !body.startsWith("- ")) {
-      finish();
-      inClaims = /^claims:\s*$/.test(body);
-      claim = null;
-      continue;
-    }
+    const indent = indentOf(line), body = line.trim();
+    if (indent === 0 && !body.startsWith("- ")) { finish(); inClaims = /^claims:\s*$/.test(body); claim = null; continue; }
     if (!inClaims) continue;
-    if (key !== null && indent > dashIndent + 2) {
-      raw += " " + body;
-      continue;
-    }
+    if (key !== null && indent > dashIndent + 2) { raw = raw ? raw + " " + body : body; continue; }
     let entry = body;
     if (body.startsWith("- ") && (dashIndent === null || indent === dashIndent)) {
-      finish();
-      dashIndent = indent;
-      claim = {};
-      claims.push(claim);
-      entry = body.slice(2).trim();
-    } else if (indent !== dashIndent + 2) {
-      continue;
-    }
+      finish(); dashIndent = indent; claim = {}; claims.push(claim); entry = body.slice(2).trim();
+    } else if (indent !== dashIndent + 2) continue;
     finish();
     const field = entry.match(/^([\w-]+):(?:\s+(.*))?$/);
     if (claim && field) {
       key = field[1];
-      raw = field[2] ?? "";
+      const rhs = field[2] ?? "";
+      const headClean = (!rhs.startsWith('"') && !rhs.startsWith("'")) ? rhs.replace(/\s+#.*$/, "").trim() : rhs;
+      if (/^[>|][+-]?$/.test(headClean)) { blockScalar = true; raw = ""; }
+      else { blockScalar = false; raw = rhs; }
     }
   }
   finish();
   return claims;
 }
 
-// DOM rendering. Only createElement/textContent/appendChild; no HTML string injection.
 const SAFE_HTML_TAGS = new Set([
   "H1", "H2", "H3", "H4", "H5", "H6", "P", "UL", "OL", "LI", "PRE", "CODE",
   "STRONG", "B", "EM", "I", "A", "TABLE", "THEAD", "TBODY", "TR", "TH", "TD",
@@ -238,112 +850,118 @@ const STRIP_HTML_TAGS = new Set(["SCRIPT", "STYLE", "LINK", "SVG", "IFRAME", "OB
 async function readDocument(path) {
   const response = await fetch(path);
   if (!response.ok) throw new Error(path);
-  return {
-    text: await response.text(),
-    contentType: response.headers.get("content-type") || "",
-  };
+  return { text: await response.text(), contentType: response.headers.get("content-type") || "" };
 }
-async function read(path) {
-  return (await readDocument(path)).text;
-}
+async function read(path) { return (await readDocument(path)).text; }
+
 function appendSanitizedChildren(target, source) {
   for (const child of source.childNodes) {
-    if (child.nodeType === 3) {
-      target.appendChild(document.createTextNode(child.nodeValue));
-      continue;
-    }
+    if (child.nodeType === 3) { target.appendChild(document.createTextNode(child.nodeValue)); continue; }
     if (child.nodeType !== 1) continue;
     const tag = child.tagName.toUpperCase();
     if (STRIP_HTML_TAGS.has(tag) || child.classList?.contains("header-link")) continue;
-    if (!SAFE_HTML_TAGS.has(tag)) {
-      appendSanitizedChildren(target, child);
-      continue;
-    }
+    if (!SAFE_HTML_TAGS.has(tag)) { appendSanitizedChildren(target, child); continue; }
     if (tag === "A") {
       const href = child.getAttribute("href") || "";
-      if (!safeHref(href)) {
-        appendSanitizedChildren(target, child);
-        continue;
-      }
-      const link = document.createElement("a");
-      link.setAttribute("href", href);
-      appendSanitizedChildren(link, child);
-      target.appendChild(link);
-      continue;
+      if (!safeHref(href)) { appendSanitizedChildren(target, child); continue; }
+      const link = document.createElement("a"); link.setAttribute("href", href);
+      appendSanitizedChildren(link, child); target.appendChild(link); continue;
     }
     const clean = document.createElement(tag.toLowerCase());
+    if (/^H[1-6]$/.test(tag) && child.hasAttribute("id")) clean.id = child.getAttribute("id");
+    if (tag === "BLOCKQUOTE") clean.className = "md-quote";
+    if (tag === "HR") clean.className = "md-hr";
     if (tag === "CODE") {
-      const lang = [...child.classList].find(name => /^language-[\w+-]+$/.test(name));
+      const lang = [...child.classList].find(n => /^language-[\w+-]+$/.test(n));
       if (lang) clean.className = lang;
     } else if (tag === "OL" && child.hasAttribute("start")) {
       const start = parseInt(child.getAttribute("start"), 10);
       if (Number.isFinite(start)) clean.start = start;
     }
     appendSanitizedChildren(clean, child);
-    target.appendChild(clean);
+    if (tag === "TABLE") {
+      const wrap = document.createElement("div");
+      wrap.className = "table-scroll";
+      wrap.appendChild(clean);
+      target.appendChild(wrap);
+    } else {
+      target.appendChild(clean);
+    }
   }
 }
 function renderSafeHtml(parent, html) {
   const parsed = new DOMParser().parseFromString(html, "text/html");
   const root = parsed.querySelector(".prose") || parsed.body;
-  parent.replaceChildren();
-  appendSanitizedChildren(parent, root);
+  parent.replaceChildren(); appendSanitizedChildren(parent, root);
 }
-function add(parent, tag, value) {
+function add(parent, tag, value, cls) {
   const el = document.createElement(tag);
+  if (cls) el.className = cls;
   if (value !== undefined) el.textContent = value;
   parent.appendChild(el);
   return el;
 }
 function renderInline(parent, tokens) {
-  for (const token of tokens) {
-    if (token.type === "text") {
-      parent.appendChild(document.createTextNode(token.text));
-    } else if (token.type === "code") {
-      add(parent, "code", token.text);
-    } else if (token.type === "link") {
-      const link = add(parent, "a");
-      link.setAttribute("href", token.href);
-      renderInline(link, token.children);
-    } else {
-      renderInline(add(parent, token.type), token.children);
-    }
+  for (const t of tokens) {
+    if (t.type === "text") parent.appendChild(document.createTextNode(t.text));
+    else if (t.type === "code") add(parent, "code", t.text);
+    else if (t.type === "link") { const a = add(parent, "a"); a.setAttribute("href", t.href); renderInline(a, t.children); }
+    else renderInline(add(parent, t.type), t.children);
   }
 }
 function renderList(parent, list) {
   const el = add(parent, list.ordered ? "ol" : "ul");
   if (list.ordered && list.start !== 1) el.start = list.start;
   for (const item of list.items) {
-    const li = add(el, "li");
-    renderInline(li, parseInline(item.text));
-    for (const child of item.children) renderList(li, child);
+    const li = add(el, "li"); renderInline(li, parseInline(item.text));
+    for (const c of item.children) renderList(li, c);
+  }
+}
+function renderTable(parent, tbl) {
+  const wrap = add(parent, "div", undefined, "table-scroll");
+  const table = add(wrap, "table");
+  const head = add(add(table, "thead"), "tr");
+  for (let j = 0; j < tbl.headers.length; j++) {
+    const th = add(head, "th"); th.scope = "col";
+    if (tbl.aligns[j] && tbl.aligns[j] !== "left") th.style.textAlign = tbl.aligns[j];
+    renderInline(th, parseInline(tbl.headers[j]));
+  }
+  const body = add(table, "tbody");
+  for (const row of tbl.rows) {
+    const tr = add(body, "tr");
+    for (let j = 0; j < tbl.headers.length; j++) {
+      const td = add(tr, "td");
+      if (tbl.aligns[j] && tbl.aligns[j] !== "left") td.style.textAlign = tbl.aligns[j];
+      renderInline(td, parseInline(row[j] ?? ""));
+    }
   }
 }
 function renderMarkdown(parent, blocks) {
-  for (const block of blocks) {
-    if (block.type === "heading") {
-      renderInline(add(parent, "h" + block.level), parseInline(block.text));
-    } else if (block.type === "paragraph") {
-      renderInline(add(parent, "p"), parseInline(block.text));
-    } else if (block.type === "code") {
-      const code = add(add(parent, "pre"), "code", block.text);
-      if (block.lang) code.className = "language-" + block.lang;
-    } else {
-      renderList(parent, block);
+  for (const b of blocks) {
+    if (b.type === "heading") {
+      const h = add(parent, "h" + b.level);
+      const id = slugify(b.text);
+      if (id) h.id = id;
+      renderInline(h, parseInline(b.text));
     }
+    else if (b.type === "paragraph") renderInline(add(parent, "p"), parseInline(b.text));
+    else if (b.type === "hr") add(parent, "hr", undefined, "md-hr");
+    else if (b.type === "blockquote") renderMarkdown(add(parent, "blockquote", undefined, "md-quote"), b.blocks);
+    else if (b.type === "table") renderTable(parent, b);
+    else if (b.type === "code") { const c = add(add(parent, "pre"), "code", b.text); if (b.lang) c.className = "language-" + b.lang; }
+    else renderList(parent, b);
   }
 }
 const number = value => value == null ? "—" : Number(value).toPrecision(4);
 function comparison(parent, quantities, system) {
-  const details = add(parent, "details");
+  const details = add(parent, "details", undefined, "sys-panel");
+  if (system === "charged") details.open = true;
   add(details, "summary", system[0].toUpperCase() + system.slice(1));
-  const wrapper = add(details, "div");
-  wrapper.className = "table-scroll";
+  const wrapper = add(details, "div", undefined, "table-scroll");
   const table = add(wrapper, "table");
   const head = add(add(table, "thead"), "tr");
   for (const label of ["Arm and quantity", "Paper GM", "Measured GM", "Seed 42", "Seed 43", "Seed 44"]) {
-    const th = add(head, "th", label);
-    th.scope = "col";
+    add(head, "th", label).scope = "col";
   }
   const body = add(table, "tbody");
   for (const q of quantities.filter(item => item.key.startsWith(system + "_"))) {
@@ -354,32 +972,107 @@ function comparison(parent, quantities, system) {
     }
   }
 }
-window.addEventListener("DOMContentLoaded", async () => {
-  const intro = document.getElementById("readme");
-  try {
-    const readme = await readDocument("README.md");
-    if (isRenderedHtml(readme.text, readme.contentType)) {
-      renderSafeHtml(intro, readme.text);
-    } else {
-      const blocks = parseMarkdown(readme.text);
-      intro.replaceChildren();
-      renderMarkdown(intro, blocks);
-    }
-  } catch {
-    intro.replaceChildren();
-    const note = add(intro, "p", "Read the reproduction overview in ");
-    add(note, "a", "README.md").setAttribute("href", "README.md");
-    note.appendChild(document.createTextNode("."));
+
+function setupLightbox() {
+  const dlg = add(document.body, "dialog", undefined, "lightbox");
+  const head = add(dlg, "div", undefined, "lb-head");
+  const title = add(head, "span", "", "lb-title");
+  const closeBtn = add(head, "button", "Close", "lb-close");
+  closeBtn.type = "button";
+  const img = add(dlg, "img", undefined, "lb-img");
+  closeBtn.addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", ev => { if (ev.target === dlg) dlg.close(); });
+  for (const btn of document.querySelectorAll("[data-zoom]")) {
+    btn.addEventListener("click", () => {
+      img.src = btn.getAttribute("data-zoom");
+      img.alt = btn.querySelector("img")?.alt || "";
+      title.textContent = btn.getAttribute("data-caption") || "";
+      if (typeof dlg.showModal === "function") dlg.showModal();
+    });
   }
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+  setupLightbox();
+  const intro = document.getElementById("readme");
+  const rawLink = document.getElementById("raw-doc-link");
+  const docCard = document.getElementById("article-card");
+  const docCache = new Map();
+
+  async function showDoc(docName, { anchor = "", scroll = false, pushHash = true } = {}) {
+    const target = DOC_FILES.has(docName) ? docName : "README.md";
+    for (const btn of document.querySelectorAll("[data-doc-tab]")) {
+      const on = btn.getAttribute("data-doc-tab") === target;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    }
+    if (rawLink) {
+      rawLink.setAttribute("href", target);
+      rawLink.textContent = `Raw ${target} ↗`;
+    }
+    try {
+      if (!docCache.has(target)) docCache.set(target, await readDocument(target));
+      const doc = docCache.get(target);
+      if (isRenderedHtml(doc.text, doc.contentType)) renderSafeHtml(intro, doc.text);
+      else { intro.replaceChildren(); renderMarkdown(intro, parseMarkdown(doc.text)); }
+    } catch {
+      intro.replaceChildren();
+      const note = add(intro, "p", "Read the reproduction overview in ");
+      add(note, "a", target).setAttribute("href", target);
+      note.appendChild(document.createTextNode("."));
+    }
+    if (pushHash) {
+      const nextHash = anchor ? `#doc=${target}&sec=${anchor}` : `#doc=${target}`;
+      if (location.hash !== nextHash) history.replaceState(null, "", nextHash);
+    }
+    if (scroll) {
+      const secEl = anchor ? document.getElementById(anchor) : null;
+      (secEl || docCard)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  for (const btn of document.querySelectorAll("[data-doc-tab]")) {
+    btn.addEventListener("click", () => showDoc(btn.getAttribute("data-doc-tab"), { scroll: false }));
+  }
+  for (const chip of document.querySelectorAll("[data-doc]")) {
+    chip.addEventListener("click", ev => {
+      if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      ev.preventDefault();
+      showDoc(chip.getAttribute("data-doc"), { scroll: true });
+    });
+  }
+  intro.addEventListener("click", ev => {
+    if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    const link = ev.target.closest("a");
+    if (!link) return;
+    const href = link.getAttribute("href") || "";
+    const m = href.match(/^(README\.md|PAPER_REPORT\.md|NOTES\.md)(?:#([\w-]+))?$/i);
+    if (m) {
+      ev.preventDefault();
+      const matched = [...DOC_FILES].find(d => d.toLowerCase() === m[1].toLowerCase()) || "README.md";
+      showDoc(matched, { anchor: m[2] || "", scroll: true });
+    }
+  });
+  window.addEventListener("hashchange", () => {
+    const m = location.hash.match(/^#doc=(README\.md|PAPER_REPORT\.md|NOTES\.md)(?:&sec=([\w-]+))?$/i);
+    if (m) showDoc(m[1], { anchor: m[2] || "", scroll: true, pushHash: false });
+  });
+
+  const initMatch = location.hash.match(/^#doc=(README\.md|PAPER_REPORT\.md|NOTES\.md)(?:&sec=([\w-]+))?$/i);
+  await showDoc(initMatch ? initMatch[1] : "README.md", {
+    anchor: initMatch?.[2] || "",
+    scroll: Boolean(initMatch),
+    pushHash: false,
+  });
+
   const box = document.getElementById("claims");
   try {
     const claims = parseClaims(await read("submission.yaml"));
     if (!claims.length) throw new Error("submission.yaml has no claims");
     for (const claim of claims) {
-      const section = add(box, "section");
-      section.className = "claim";
+      const section = add(box, "section", undefined, "claim");
       add(section, "h3", claim.anchor);
-      add(section, "p", `${claim.verdict} · ${claim.scale} scale · confidence ${claim.confidence}`);
+      add(section, "p", `${claim.verdict} · ${claim.scale} scale · confidence ${claim.confidence}`, "claim-meta");
       add(section, "p", claim.justification);
       const results = JSON.parse(await read(claim.entrypoint.replace(/run\.sh$/, "results.json")));
       for (const system of ["charged", "gravity", "spring"]) comparison(section, results.quantities, system);
