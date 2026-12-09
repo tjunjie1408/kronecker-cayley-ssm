@@ -35,7 +35,7 @@ claims:
 provenance:
   harness: codex
   models: [gpt-6.2-sol]
-  trace: https://huggingface.co/datasets/tjunjie1408/neurips26-repro-agent-traces
+  trace: https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/tjunjie1408-neurips26-repro-agent-traces
   human_involvement: steering
   consulted_other_repros: false
 consent:

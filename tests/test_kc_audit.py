@@ -333,4 +333,4 @@ def test_tracked_files_use_lf_have_no_fc_ids_and_reconcile_four_apps():
     assert math.isclose(manifest["compute"]["gpu_hours"], float(l4_hours), rel_tol=1e-12)
     provenance = manifest["provenance"]
     assert (provenance["harness"], provenance["models"]) == ("codex", ["gpt-6.2-sol"])
-    assert provenance["trace"] == "https://huggingface.co/datasets/tjunjie1408/neurips26-repro-agent-traces"
+    assert provenance["trace"] == "https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/tjunjie1408-neurips26-repro-agent-traces"
