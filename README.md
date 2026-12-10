@@ -16,6 +16,16 @@ The [paper report](PAPER_REPORT.md) gives the verdict, comparisons, and charged 
 - **Verdict:** `verified` under the pinned upstream protocol across 54 primary runs (3 systems × 6 arms × 3 seeds), plus 12 charged seed-42 training controls and 12 precision evaluations (78 runs and evaluations total; `4.0367 L4 GPU-h`, `$3.7774` recorded Modal billing).
 - **Core findings:** All 42 Table 20 geometric means matched within `10.64%` of the paper, and all Table 23 non-finite cells matched. Tied Kronecker–Cayley retained linear momentum drift at `1.59e-6` to `3.51e-6` across systems, but froze decoded center of mass (yielding the worst frame-40 position MSE on every system), and the upstream spring energy metric measures kinetic-energy drift only.
 
+| System & Arm (Table 20, 3-seed geom. mean drift) | Metric | Paper | Reproduced (Modal L4) |
+|---|---|---:|---:|
+| `charged` — `kc` (tied) | Linear momentum | 2.20e-6 | 2.13e-6 |
+| `charged` — `kc_fd` (untied) | Linear momentum | 3.14 | 3.38 |
+| `gravity` — `kc` (tied) | Linear momentum | 3.60e-6 | 3.51e-6 |
+| `gravity` — `kc_fd` (untied) | Linear momentum | 7.28 | 8.05 |
+| `spring` — `kc` (tied) | Linear momentum | 1.60e-6 | 1.59e-6 |
+| `spring` — `kc` (tied) | Spring kinetic energy | 0.124 | 0.124 |
+| `spring` — `kc_fd` (untied) | Linear momentum | 1.49 | 1.48 |
+
 ## Pinned Upstream Repositories (All MIT-Licensed)
 
 - **Paper codebase:** [`Jiaqian-Janelle/NeurIPS26-Kronecker-Cayley-Stable-State-Space-Dynamics`](https://github.com/Jiaqian-Janelle/NeurIPS26-Kronecker-Cayley-Stable-State-Space-Dynamics) @ `7591d56f386664f0c52a3775ff05a71bec3ddf83`
